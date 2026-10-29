@@ -7,7 +7,7 @@
 这里按 notebook §7 完全相同的判断式（候选曲线的定义、MAE 的定义）做一维拟合，
 只用 `split == "fit"` 的上升轮次，然后把结果冻结着去预测下降轮次。
 
-只用标准库（本机 numpy/pandas 因 NumPy 2.x ABI 不匹配不可用）。
+只用标准库。
 """
 
 import csv
@@ -23,7 +23,7 @@ try:
 except Exception:
     pass
 
-BASE = Path(r"D:\work space\robotics\StampC3projects")
+BASE = Path(__file__).resolve().parent.parent   # = ass1-motors/
 DATA = BASE / "数据"          # 所有测量 CSV 都在这里
 CSV_NAME = "motor_exercise07_step_responses.csv"
 

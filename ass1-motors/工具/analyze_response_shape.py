@@ -13,7 +13,7 @@
 课程的核心警告：二次模型参数更多、总能把拟合点跟得更紧，
 **只有当它在留出点上也可重复地预测更好时，这点额外的灵活性才值得**。
 
-本机 pandas / numpy 不可用（NumPy 2.x ABI 不匹配），所以全部手写。
+全部手写，不依赖第三方库。
 """
 
 import csv
@@ -29,7 +29,7 @@ try:
 except Exception:
     pass
 
-BASE = Path(r"D:\work space\robotics\StampC3projects")
+BASE = Path(__file__).resolve().parent.parent   # = ass1-motors/
 DATA = BASE / "数据"          # 所有测量 CSV 都在这里
 SRC = "motor_exercise05_gain.csv"   # 练习 6 复用练习 5 的数据集
 

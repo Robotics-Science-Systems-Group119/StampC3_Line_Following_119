@@ -3,7 +3,7 @@
 目标：**找出响应在哪一档开始弯**，也就是练习 5（增益）可以用来做线性拟合的区间。
 练习 3 的 40–60 段可以直接并进来，因为练习 4 的 ladder 从 60 起步，两者有一档重叠。
 
-本机 pandas 因 NumPy 2.x ABI 不匹配而不可用，所以这里只用 csv + statistics。
+这里只用 csv + statistics。
 """
 
 import csv
@@ -17,7 +17,7 @@ try:
 except Exception:
     pass
 
-BASE = Path(r"D:\work space\robotics\StampC3projects")
+BASE = Path(__file__).resolve().parent.parent   # = ass1-motors/
 DATA = BASE / "数据"          # 所有测量 CSV 都在这里
 MM_PER_COUNT = 0.280578  # π × 32 / 358.3
 

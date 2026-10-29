@@ -1,7 +1,6 @@
 """练习 3（死区）本地预检 —— 只用标准库。
 
-本机的 pandas / matplotlib 因 NumPy 2.x ABI 不匹配而 import 失败，
-所以这里不用它们，只用 csv + statistics，先把数据验一遍再去 Colab。
+只用 csv + statistics，先把数据验一遍再去 Colab。
 
 用途：
   1. 硬校验（行数、列、rest_settled）
@@ -23,7 +22,7 @@ try:
 except Exception:
     pass
 
-BASE = Path(r"D:\work space\robotics\StampC3projects")
+BASE = Path(__file__).resolve().parent.parent   # = ass1-motors/
 DATA = BASE / "数据"          # 所有测量 CSV 都在这里
 CSV_NAME = "motor_exercise03_left_fwd.csv"
 

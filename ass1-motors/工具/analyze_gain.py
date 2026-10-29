@@ -8,7 +8,7 @@
   4. **留出点检验**：拿冻结的 G、c 预测 PWM 100 / 160，
      和 testGain 重新测的值比，并把误差和重复标准差比
 
-本机 pandas 因 NumPy 2.x ABI 不匹配而不可用，所以只用标准库。
+只用标准库。
 """
 
 import csv
@@ -23,7 +23,7 @@ try:
 except Exception:
     pass
 
-BASE = Path(r"D:\work space\robotics\StampC3projects")
+BASE = Path(__file__).resolve().parent.parent   # = ass1-motors/
 DATA = BASE / "数据"          # 所有测量 CSV 都在这里
 GAIN_FILE = "motor_exercise05_gain.csv"
 EX4_FILE = "motor_exercise04_saturation.csv"
