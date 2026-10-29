@@ -7,9 +7,9 @@ Bristol SEMTM0043/42 Robotics Science & Systems（CW2026，Paul O'Dowd）小组�
 
 ---
 
-## 仓库从哪来
+## 仓库
 
-`main` 直接继承课程仓库 [paulodowd/RoboticsScienceAndSystems](https://github.com/paulodowd/RoboticsScienceAndSystems)（GPL-3.0），
+课程仓库 [paulodowd/RoboticsScienceAndSystems](https://github.com/paulodowd/RoboticsScienceAndSystems)（GPL-3.0），
 完整保留上游历史。两个 remote：
 
 | remote | 指向 |
