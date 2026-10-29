@@ -29,7 +29,7 @@ Bristol SEMTM0043/42 Robotics Science & Systems（CW2026，Paul O'Dowd）小组�
 ├── DigitalTwin/          ★ 团队基线：Processing 仿真
 ├── 课程参考/              课程站各页直链（课程站链接.md）、写作要求-AI.md
 ├── docs/                 团队文档（含上游原始 README）
-└── ass1-motors/          Phase 1 个人归档（只读，别再改）
+└── ass1-motors-hbx/          Phase 1 个人归档（只读，别再改）
 ```
 
 两个基线目录**当前与上游逐字节一致**。团队所有改动都从它们派生。
@@ -89,15 +89,15 @@ Inkscape 画，**1 像素 = 1 毫米**：
 ## 规则
 
 
-> ⚠️ **只改 `StampC3_Template/` 和 `DigitalTwin/`。** 不要动 `ass1-motors/` ——
+> ⚠️ **只改 `StampC3_Template/` 和 `DigitalTwin/`。** 不要动 `ass1-motors-hbx/` ——
 > 那是 Phase 1 的个人归档，改了会让 `git diff upstream/main` 变脏，证据就不干净了。
 
 ---
 
-## Phase 1 归档：`ass1-motors/`
+## Phase 1 归档：`ass1-motors-hbx/`
 
 作者 FallingFrost，选了 **Motors** 子系统，7 个练习全部完成。
-主入口 → [`ass1-motors/电机子系统-进度交接.md`](ass1-motors/电机子系统-进度交接.md)
+主入口 → [`ass1-motors-hbx/电机子系统-进度交接.md`](ass1-motors-hbx/电机子系统-进度交接.md)
 （环境实参、全部实测结论、命令速查都在里面）
 
 实测结论：死区 **PWM (30, 40]**、饱和拐点 **170→180**、增益 **G = 14.004 cps/PWM**、
@@ -107,6 +107,6 @@ Inkscape 画，**1 像素 = 1 毫米**：
 Colab 存档（练习 02–07 的执行版 notebook + 输出图）：
 <https://github.com/FallingFrost/robotics-practice/tree/main/notebooks>
 
-> ⚠️ **`ass1-motors/DemonstrationTest/` 不能用于数字孪生。** 它是 Phase 1 的工作副本，
+> ⚠️ **`ass1-motors-hbx/DemonstrationTest/` 不能用于数字孪生。** 它是 Phase 1 的工作副本，
 > 塞了 7 个测量例程，且 `publishTelemetry(...)` 被来回开关过（抓串口 CSV 时要关，
 > 验证 WiFi 时临时开）。**做 Digital Twin 一律用 `StampC3_Template/`。**

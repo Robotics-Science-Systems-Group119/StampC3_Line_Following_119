@@ -23,7 +23,7 @@ try:
 except Exception:
     pass
 
-BASE = Path(__file__).resolve().parent.parent   # = ass1-motors/
+BASE = Path(__file__).resolve().parent.parent   # = ass1-motors-hbx/
 DATA = BASE / "数据"          # 所有测量 CSV 都在这里
 CSV_NAME = "motor_exercise07_step_responses.csv"
 

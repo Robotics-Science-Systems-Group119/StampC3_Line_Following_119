@@ -21,7 +21,7 @@ from pathlib import Path
 sns.set_theme(style="whitegrid", context="notebook")
 pd.set_option("display.max_columns", 100)
 
-BASE = Path(__file__).resolve().parent.parent   # = ass1-motors/
+BASE = Path(__file__).resolve().parent.parent   # = ass1-motors-hbx/
 DATA = BASE / "数据"          # 所有测量 CSV 都在这里
 OUT_CSV = DATA / "motor_exercise02_encoder_snapshots.csv"
 
