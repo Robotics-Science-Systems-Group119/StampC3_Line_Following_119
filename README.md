@@ -27,7 +27,7 @@ Bristol SEMTM0043/42 Robotics Science & Systems（CW2026，Paul O'Dowd）小组�
 ```
 ├── StampC3_Template/     ★ 团队基线：真机固件（Arduino）
 ├── DigitalTwin/          ★ 团队基线：Processing 仿真
-├── 课程参考/              课程讲义、写作要求-AI.md
+├── 课程参考/              课程站各页直链（课程站链接.md）、写作要求-AI.md
 ├── docs/                 团队文档（含上游原始 README）
 └── ass1-motors/          Phase 1 个人归档（只读，别再改）
 ```
