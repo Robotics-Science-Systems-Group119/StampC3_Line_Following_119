@@ -25,11 +25,15 @@
 
 ## 两个要留意的
 
-**① `DigitalTwin/` 下现在没有 `data/` 目录。**
+**① 模板里其实已经自带这张图，但放错了位置。**
 
-不放 `surface.png` 的话，`Simulator.pde:401` 会走 fallback，程序化生成一张 **420×297 的圆环**
-（半径 125 mm、线宽 19 mm）—— **那是圆，不是矩形**。真机绕矩形跑、仿真绕圆跑，两边的路径根本不是一回事，
-后面的对比就失去意义了。
+`DigitalTwin/surface.png` 和 `testsheet_1` 是同一张（420×297，矩形边框 + 量角器）。
+问题在于它在 **sketch 根目录**，而 `loadImage("surface.png")` 按 Processing 的惯例找的是 `data/`。
+找不到就走 `Simulator.pde:401` 的 fallback，程序化生成一张 **420×297 的圆环**
+（半径 125 mm、线宽 19 mm）—— 那是圆的，不是矩形。
 
-**② 上游还发了 `surface2.png`（164×41 px）**，与 `DigitalTwin/surface2.png` 逐字节相同，没有重复收录。
+**已放好 `DigitalTwin/data/surface.png`（420×297，由 `testsheet_1.svg` 渲染而来）**，两条路都能走通。
+
+**② 上游的 `surface2.png` 是 420×297**，与 `DigitalTwin/surface2.png` 逐字节相同，没有重复收录；
+而且代码里**没有任何地方引用 `surface2.png`**，是死文件。
 无扩展名的 `robot_position_tool` 与 `.svg` 内容相同，也只留了 `.svg`。
