@@ -86,10 +86,8 @@ Inkscape 画，**1 像素 = 1 毫米**：
 
 ---
 
-## 两条硬规则
+## 规则
 
-> ⚠️ **别用 Excel 打开 `数据/` 里的 CSV。** 曾经把一份测量数据改坏（每行多两个空列 + 多出一行垃圾），
-> 所有读数脚本当场崩。要看数据用文本编辑器或 pandas。
 
 > ⚠️ **只改 `StampC3_Template/` 和 `DigitalTwin/`。** 不要动 `ass1-motors/` ——
 > 那是 Phase 1 的个人归档，改了会让 `git diff upstream/main` 变脏，证据就不干净了。
