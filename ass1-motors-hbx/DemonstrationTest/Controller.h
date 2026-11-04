@@ -78,6 +78,29 @@ class Controller_c {
     unsigned long db_last_ms; // time of the previous accepted sample
     bool db_complete;        // set once the last trial of the last repeat ends
 
+    // Exercise 3-G grounded deadband sweep state. The measurement is the same
+    // as the exercise 3 sweep; what needs extra state is the second loop (all
+    // four wheel/direction combinations) and the gate that holds the motors
+    // off between blocks so the robot can be put back where it started.
+    bool gr_header_done;
+    int gr_rep;            // 0..GR_REPEATS-1, the outer loop; reported as trial_num
+    int gr_combo;          // 0..3: left-forward, left-reverse, right-forward,
+                           // right-reverse (see groundComboWheel/Direction)
+    int gr_pwm_index;      // 0..(levels-1) within the current block
+    int gr_sample;         // 1..N_s, the row label within a trial
+    bool gr_in_run;        // false = resting, true = powered and sampling
+    int gr_cool_calls;     // update() calls left in the fixed pause between blocks
+    int gr_rest_calls;
+    int gr_rest_quiet;
+    int gr_run_calls;
+    bool gr_rest_settled;
+    int32_t gr_rest_anchor;
+    int32_t gr_rest_prev;
+    int32_t gr_rest_residual;
+    int32_t gr_last_count;
+    unsigned long gr_last_ms;
+    bool gr_complete;
+
     /** @brief The three windows the saturation sweep repeats, in order. */
     enum SatPhase {
       SAT_COOL,     // motors off, letting the winding shed heat
@@ -119,6 +142,41 @@ class Controller_c {
     unsigned long step_step_ms;    // when the command changes, as reported
     bool step_command_ok;          // has the current command been acknowledged?
     bool step_complete;
+
+    /** @brief The three windows of one loaded-sweep trial, in order.
+     * @note Deliberately the same shape as SatPhase: the loaded run has to
+     * reproduce the exercise 4 protocol, not approximate it. */
+    enum LsPhase {
+      LS_COOL,     // motors off, letting the winding and the battery recover
+      LS_SETTLE,   // command applied, speed still changing - never reported
+      LS_MEASURE   // command held, speed settled - everything here is reported
+    };
+
+    // Exercise 4-G loaded sweep state.
+    bool ls_header_done;
+    LsPhase ls_phase;
+    int ls_rep;              // 0..LS_REPEATS-1, reported as trial_num
+    int ls_polarity;         // 0 = left forward/right reverse, 1 = the mirror
+    int ls_pwm_index;        // 0..(levels-1) within the current block
+    int ls_sample;           // 1..N_s inside the measuring window
+    int ls_phase_calls;      // update() calls spent in the current phase
+    int ls_block_pause_calls; // update() calls left in the inter-block pause
+    int32_t ls_last_left;    // both wheels tracked, because both are driven
+    int32_t ls_last_right;
+    unsigned long ls_last_ms;
+    bool ls_complete;
+
+    // Exercise 7-G loaded step state. Reuses StepPhase because the four
+    // windows mean exactly the same thing here.
+    bool lstep_header_done;
+    int lstep_trial_index;
+    StepPhase lstep_phase;
+    int lstep_sample;
+    unsigned long lstep_phase_start_ms;
+    unsigned long lstep_step_ms;
+    bool lstep_command_ok;
+    int lstep_pause_calls;
+    bool lstep_complete;
 
     /** @brief Fastest interval between controller and I2C acquisition cycles. */
     static const unsigned long UPDATE_INTERVAL_MS = 10;
@@ -230,6 +288,62 @@ class Controller_c {
     /** @brief Rest is abandoned and the trial flagged unsettled at this point.
      * @note 300 x 10ms = 3.0s. Reaching this means the wheel never stopped. */
     static const int DEADBAND_REST_MAX_CALLS = 300;
+
+    // ------------------------------------------------------------------
+    // Exercise 3-G: grounded deadband sweep.
+    // The exercise 3 measurement repeated with the chassis resting on the test
+    // surface, and walked across all four wheel/direction combinations instead
+    // of one.
+    //
+    // Why it exists: the simulation maps PWM straight to wheel speed with no
+    // deadband at all, while the supplied line follower commands BASE_PWM 45
+    // and a recovery spin at +/-35 - both only a few counts above the airborne
+    // stall boundary. Whether those commands still produce motion once the
+    // robot carries its own weight is a measurement, not an assumption.
+    // ------------------------------------------------------------------
+
+    /** @brief First PWM magnitude tested.
+     * @note Zero is kept for the same reason as in the airborne sweep: it turns
+     * the "did it move?" threshold into a measurement rather than a guess. On
+     * the ground it measures surface creep instead of desk vibration. */
+    static constexpr float GR_PWM_MIN = 0.0f;
+    /** @brief Last PWM magnitude tested.
+     * @note Deliberately the SAME ladder as the airborne sweep (0-60 step 5).
+     * Identical commands are what let the two datasets be concatenated and
+     * compared level by level; the only intended difference is the loading
+     * condition and the number of combinations covered. */
+    static constexpr float GR_PWM_MAX = 60.0f;
+    /** @brief Increment between sweep levels. */
+    static constexpr float GR_PWM_STEP = 5.0f;
+    /** @brief Full passes over every combination, and the trials each level
+     * gets. Repeats stay the OUTER loop for the reason given on
+     * DEADBAND_REPEATS: session drift must surface as a difference between
+     * repeats, not as a fake ordering effect between wheels. */
+    static const int GR_REPEATS = 5;
+    /** @brief update() calls between speed samples. 5 x 10ms = 50ms, matching
+     * the airborne sweep so the two datasets share a quantisation step. */
+    static const int GR_SAMPLE_CALLS = 5;
+    /** @brief Speed samples per trial. 20 x 50ms = 1.0s of measured motion. */
+    static const int GR_SAMPLES_PER_TRIAL = 20;
+    /** @brief Shortest rest before a trial. 100 x 10ms = 1.0s. */
+    static const int GR_REST_MIN_CALLS = 100;
+    /** @brief The rest keeps extending until the driven wheel has been still
+     * this long. 50 x 10ms = 0.5s. */
+    static const int GR_REST_QUIET_CALLS = 50;
+    /** @brief Rest abandoned and the trial flagged unsettled here.
+     * @note 400 x 10ms = 4.0s, longer than the airborne sweep's 3.0s: a wheel
+     * that has been pushing the chassis keeps turning after the command drops,
+     * and that coast-down happens inside the rest window. */
+    static const int GR_REST_MAX_CALLS = 400;
+    /** @brief Fixed pause between one wheel/direction block and the next.
+     * @note 1000 x 10ms = 10.0s.
+     * @note This replaces an earlier design that waited for a button press.
+     * Two reasons: a fixed interval is a controlled condition rather than one
+     * that varies with how quickly the operator reacts, and it removes the need
+     * to touch the robot between blocks - a button press moves the chassis
+     * slightly, which changes the very starting state the next block is meant
+     * to have. The sweep now runs unattended end to end. */
+    static const int GR_BLOCK_COOL_CALLS = 1000;
 
     // ------------------------------------------------------------------
     // Exercise 4: saturation sweep.
@@ -344,6 +458,128 @@ class Controller_c {
     static const unsigned long STEP_TRANSIENT_MS = 1400;
     /** @brief Hold the second command to measure where it settled. Recorded. */
     static const unsigned long STEP_FINAL_MS = 1000;
+
+    // ------------------------------------------------------------------
+    // Exercise 4-G: loaded gain and saturation sweep.
+    //
+    // Exercises 4 and 5 mapped the command-to-speed curve with the wheels in
+    // the air. The robot never drives that way: once it carries its own weight
+    // on the test surface, both the deadband (exercise 3-G) and the whole
+    // speed curve change. This routine repeats the exercise 4 protocol under
+    // that load, over a ladder that spans the gain region AND the knee, so one
+    // capture answers both "what is the loaded slope" and "where does the
+    // loaded curve flatten".
+    //
+    // The wheels are driven as an OPPOSITE PAIR. On a surface a single driven
+    // wheel pivots the chassis and walks it out of the test area; driving both
+    // in opposite directions keeps the robot turning about its own centre,
+    // which is what makes an unattended run at high commands possible. It is
+    // also the configuration exercise 4's own guidance names for grounded
+    // high-speed work.
+    // ------------------------------------------------------------------
+
+    /** @brief First PWM magnitude tested.
+     * @note Starts BELOW the exercise 4 ladder (60) on purpose. Under load the
+     * usable range moved up, and the first ladder points are where the loaded
+     * curve leaves zero. 40/50/60 also overlap the exercise 3-G grounded
+     * ladder, which is the cross-check between the two grounded protocols. */
+    static constexpr float LS_PWM_MIN = 40.0f;
+    /** @brief Last PWM magnitude tested: the top of the supported range.
+     * @note The pilot run over 40-100 passed on 2026-11-01, so the source now
+     * carries the full ladder. A fresh set-up should still start at 100 with
+     * LS_REPEATS = 1: on the ground a loaded motor draws far more current than
+     * the airborne case exercise 4 reasoned about, and the pilot is what
+     * checks the link, the timing and the temperature before committing to
+     * eight minutes at the top of the range. */
+    static constexpr float LS_PWM_MAX = 200.0f;
+    /** @brief Increment between sweep levels. Identical to exercise 4, so its
+     * 60-200 levels are a subset of this ladder and can be compared one to one
+     * without interpolation. */
+    static constexpr float LS_PWM_STEP = 10.0f;
+    /** @brief Anything beyond this magnitude is clamped before it is sent. */
+    static constexpr float LS_PWM_LIMIT = 200.0f;
+    /** @brief Full passes over every level, and the trials each level gets.
+     * @note The pilot's value is 1; the two constants belong to the same
+     * switch, and setting only one of them gives a short ladder at full
+     * repeats or a full ladder at one repeat, neither of which is the
+     * protocol. */
+    static const int LS_REPEATS = 5;
+    /** @brief How many pair polarities are walked.
+     * @note Two: left-forward/right-reverse, then the mirror. Both wheels are
+     * therefore measured in both directions within one repeat, and the order
+     * is fixed so a repeat-to-repeat comparison sees the same sequence. */
+    static const int LS_POLARITY_COUNT = 2;
+
+    /** @brief Cooling interval with the motors off. 100 x 10ms = 1.0s.
+     * @note Byte-for-byte the exercise 4 value. Matching it is what makes the
+     * loaded data differ from the airborne data by LOAD alone rather than by
+     * protocol as well. It also lets the battery recover between bursts, which
+     * matters more here because loaded current is higher. */
+    static const int LS_COOL_CALLS = 100;
+    /** @brief Run-up before the measuring window opens. 60 x 10ms = 0.6s.
+     * @note Nothing is reported during this phase. */
+    static const int LS_SETTLE_CALLS = 60;
+    /** @brief update() calls between speed samples. 5 x 10ms = 50ms. */
+    static const int LS_SAMPLE_CALLS = 5;
+    /** @brief Speed samples per trial. 20 x 50ms = 1.0s of measured motion. */
+    static const int LS_SAMPLES_PER_TRIAL = 20;
+
+    /** @brief Fixed pause between one polarity block and the next.
+     * @note 500 x 10ms = 5.0s. The robot turns about its own centre rather than
+     * driving away, but slip can still walk it across the paper; the pause is
+     * the window in which that drift can be seen and the robot nudged back
+     * without touching it during a measurement. It also gives the windings a
+     * longer break between blocks than the 1.0s cooling interval does. */
+    static const int LS_BLOCK_PAUSE_CALLS = 500;
+
+    // ------------------------------------------------------------------
+    // Exercise 7-G: loaded step response.
+    //
+    // Exercise 7 measured how the speed gets from one steady value to another,
+    // with the wheels in the air. Exercise 4-G showed the steady curve moves
+    // under load; this asks whether the TRANSIENT moves too. It matters for the
+    // same reason exercise 7 mattered: the digital twin's slew and lag terms
+    // are what decide whether a controller tuned in simulation behaves like the
+    // real machine.
+    //
+    // Same windows and same 10ms sampling as exercise 7, but both wheels are
+    // driven as an opposite pair so the chassis turns about its own centre
+    // instead of running away, and BOTH wheels are recorded in every row.
+    // One row per 10ms carries both counts, so the stream stays at 100 rows/s
+    // instead of 200 - which is also why these rows go to WiFi only: at 100Hz
+    // they would consume most of the 115200-baud serial link.
+    // ------------------------------------------------------------------
+
+    /** @brief Command held before and after the step (magnitude).
+     * @note Same pair as exercise 7, and both are well inside the loaded
+     * usable range (45-170), so neither the deadband nor saturation is doing
+     * the shaping. */
+    static constexpr float LSTEP_PWM_LOW = 60.0f;
+    static constexpr float LSTEP_PWM_HIGH = 140.0f;
+
+    /** @brief Rising trials per polarity. These are the rows any fit may use. */
+    static const int LSTEP_RISE_COUNT = 5;
+    /** @brief Falling trials per polarity. These are held back from every fit.
+     * @note Exercise 7's own design: a falling response is a genuinely new
+     * transition, not the same one played again, so predicting it is a test. */
+    static const int LSTEP_FALL_COUNT = 5;
+    /** @brief How many pair polarities are walked: left-forward/right-reverse,
+     * then the mirror. Both wheels are therefore measured in both directions. */
+    static const int LSTEP_POLARITY_COUNT = 2;
+
+    /** @brief Motors off before a trial; nothing recorded. */
+    static const unsigned long LSTEP_GAP_MS = 1000;
+    /** @brief First command held until the speed is steady. Recorded. */
+    static const unsigned long LSTEP_INITIAL_MS = 1000;
+    /** @brief Time after the step that is reported as the transient. */
+    static const unsigned long LSTEP_TRANSIENT_MS = 1400;
+    /** @brief Second command held long enough to read its settled speed. */
+    static const unsigned long LSTEP_FINAL_MS = 1000;
+    /** @brief Fixed pause when the sweep moves to the other polarity.
+     * @note 500 x 10ms = 5.0s. Same role as in exercise 4-G: the window in
+     * which a slow drift can be seen and corrected without touching the robot
+     * during a measurement. */
+    static const int LSTEP_PAUSE_CALLS = 500;
 
     /** @brief Creates a controller in its waiting state. */
     Controller_c();
@@ -535,6 +771,133 @@ class Controller_c {
 
     /** @brief Moves on to the next trial, level or repeat after a completed run. */
     void deadbandAdvance();
+
+    /**
+     * @brief Exercise 3-G test routine: deadband sweep on the ground, across
+     * all four wheel/direction combinations.
+     * @param robot Hardware-facing interface holding the encoder snapshot.
+     * @param now Controller-cycle timestamp in milliseconds.
+     * @note Non-blocking, and deliberately emits the SAME 13 columns as
+     * testDeadband(), so the airborne and grounded captures can be joined into
+     * one dataset and read by the same analysis.
+     * @note The button is an abort only, exactly as in the airborne sweep: a
+     * press during a powered run stops the motors and ends the sweep. Between
+     * blocks it has no role - the routine waits a fixed GR_BLOCK_COOL_CALLS,
+     * so the sweep runs unattended and the chassis is never touched between
+     * blocks.
+     * @note Every trial drives ONE wheel, so a moving trial pivots the chassis
+     * about the other wheel rather than driving it away. That is what keeps the
+     * robot in one place.
+     */
+    void testGroundDeadband(Robot_c &robot, unsigned long now);
+
+    /** @brief Wheel driven by a combination: 0 = left, 1 = right. */
+    int groundComboWheel(int combo) const;
+
+    /** @brief Direction driven by a combination: +1 = forward, -1 = reverse. */
+    int groundComboDirection(int combo) const;
+
+    /** @brief Number of wheel/direction combinations the sweep walks. */
+    int groundComboCount() const;
+
+    /** @brief Number of PWM magnitudes in the ladder. */
+    int groundLevelCount() const;
+
+    /** @brief Signed PWM for the current combination and level. */
+    float groundPwm() const;
+
+    /** @brief Sends the current command to the driven wheel only. */
+    void groundApplyCommand(Robot_c &robot);
+
+    /** @brief Encoder count of the wheel the current combination drives. */
+    int32_t groundWheelCount(Robot_c &robot);
+
+    /** @brief Encoder count of the other wheel, as evidence about the chassis. */
+    int32_t groundOtherCount(Robot_c &robot);
+
+    /** @brief Advances one rest cycle; returns true when the run may begin. */
+    bool groundStepRest(Robot_c &robot);
+
+    /** @brief Takes one speed sample and reports it as a CSV row. */
+    void groundStepRun(Robot_c &robot, unsigned long now);
+
+    /** @brief Moves on to the next level, combination or repeat. */
+    void groundAdvance();
+
+    /**
+     * @brief Exercise 4-G test routine: gain and saturation with the robot on
+     * its wheels, carrying its own weight.
+     * @param robot Hardware-facing interface holding the encoder snapshot.
+     * @param server WiFi transport. The measuring rows are sent HERE as well as
+     * to Serial, because the run is untethered: a USB cable would add its own
+     * drag to the very load being measured.
+     * @param now Controller-cycle timestamp in milliseconds.
+     * @note Non-blocking. Same three windows as exercise 4 (cool, settle,
+     * measure), same 50ms sampling, same 1.0s measuring window - so the loaded
+     * and airborne captures differ by the load condition and nothing else.
+     * Both wheels are commanded, in opposite directions, so the chassis turns
+     * about its own centre instead of driving away.
+     * @note A press during a measuring window aborts. A press between blocks
+     * aborts too, because that pause exists partly to let the operator stop a
+     * run that is going wrong.
+     */
+    void testLoadedSweep(Robot_c &robot, RobotWifiAP_c &server, unsigned long now);
+
+    /** @brief Number of PWM magnitudes in the loaded ladder. */
+    int loadedLevelCount() const;
+
+    /** @brief Signed command sent to the left wheel at the current level.
+     * @note The right wheel always gets the mirror, so one value defines the
+     * pair and the two rows cannot disagree about which polarity is running. */
+    float loadedLeftCommand() const;
+
+    /** @brief Applies the current level to both wheels, in opposite directions. */
+    void loadedApplyCommand(Robot_c &robot);
+
+    /** @brief Reports one measuring sample as one row per driven wheel.
+     * @note Same 11 columns as the exercise 4 rows, so the same analysis can
+     * read both captures. Both counts are passed in rather than re-read, so the
+     * two rows describe the same instant. */
+    void loadedEmitRows(RobotWifiAP_c &server, int32_t left, int32_t right,
+                        float delta_ms, unsigned long now);
+
+    /** @brief Moves on to the next level, polarity or repeat. */
+    void loadedAdvance();
+
+    /**
+     * @brief Exercise 7-G test routine: step response under load.
+     * @param robot Hardware-facing interface holding the encoder snapshot.
+     * @param server WiFi transport. Every row goes here and nowhere else: at
+     * 100 rows/s the serial link would be the bottleneck and would distort the
+     * timing of the very transient being measured.
+     * @param now Controller-cycle timestamp in milliseconds.
+     * @note Non-blocking. Same four windows as exercise 7 (gap, initial hold,
+     * transient, final hold), same 10ms sampling, same two command levels.
+     * Both wheels are driven as an opposite pair and both are recorded in every
+     * row. Rising trials are reported as split "fit"; falling trials as
+     * "held back", so a model fitted only to rises is still tested on a
+     * transition it was never fitted to.
+     */
+    void testLoadedStep(Robot_c &robot, RobotWifiAP_c &server, unsigned long now);
+
+    /** @brief Total trials: both polarities x (rise + fall). */
+    int loadedStepTrialCount() const;
+
+    /** @brief Pair polarity of a trial index: 0 = left forward, 1 = mirror. */
+    int loadedStepPolarity(int index) const;
+
+    /** @brief True when a trial index is a rising (fit) trial. */
+    bool loadedStepIsRise(int index) const;
+
+    /** @brief Command magnitudes held before and after the step. */
+    void loadedStepCommands(int index, float &pwm_initial, float &pwm_final) const;
+
+    /** @brief Applies a magnitude to the pair, with the given polarity.
+     * @return true when the I2C write was acknowledged. */
+    bool loadedStepApply(Robot_c &robot, float magnitude, int polarity);
+
+    /** @brief Reports one row: both counts, the commands and the phase. */
+    void loadedStepEmitRow(Robot_c &robot, RobotWifiAP_c &server, unsigned long now);
 
     /**
      * @brief Sends the current controller and robot snapshot as one CSV record.

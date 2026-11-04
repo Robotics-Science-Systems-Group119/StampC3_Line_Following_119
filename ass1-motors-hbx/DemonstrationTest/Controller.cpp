@@ -28,6 +28,15 @@ const int Controller_c::DEADBAND_SAMPLES_PER_TRIAL;
 const int Controller_c::DEADBAND_REST_MIN_CALLS;
 const int Controller_c::DEADBAND_REST_QUIET_CALLS;
 const int Controller_c::DEADBAND_REST_MAX_CALLS;
+constexpr float Controller_c::GR_PWM_MIN;
+constexpr float Controller_c::GR_PWM_MAX;
+constexpr float Controller_c::GR_PWM_STEP;
+const int Controller_c::GR_REPEATS;
+const int Controller_c::GR_SAMPLE_CALLS;
+const int Controller_c::GR_SAMPLES_PER_TRIAL;
+const int Controller_c::GR_REST_MIN_CALLS;
+const int Controller_c::GR_REST_QUIET_CALLS;
+const int Controller_c::GR_REST_MAX_CALLS;
 const int Controller_c::SATURATION_WHEEL;
 const int Controller_c::SATURATION_DIRECTION;
 const bool Controller_c::SATURATION_OPPOSITE_PAIR;
@@ -50,6 +59,27 @@ const unsigned long Controller_c::STEP_GAP_MS;
 const unsigned long Controller_c::STEP_INITIAL_MS;
 const unsigned long Controller_c::STEP_TRANSIENT_MS;
 const unsigned long Controller_c::STEP_FINAL_MS;
+constexpr float Controller_c::LS_PWM_MIN;
+constexpr float Controller_c::LS_PWM_MAX;
+constexpr float Controller_c::LS_PWM_STEP;
+constexpr float Controller_c::LS_PWM_LIMIT;
+const int Controller_c::LS_REPEATS;
+const int Controller_c::LS_POLARITY_COUNT;
+const int Controller_c::LS_COOL_CALLS;
+const int Controller_c::LS_SETTLE_CALLS;
+const int Controller_c::LS_SAMPLE_CALLS;
+const int Controller_c::LS_SAMPLES_PER_TRIAL;
+const int Controller_c::LS_BLOCK_PAUSE_CALLS;
+constexpr float Controller_c::LSTEP_PWM_LOW;
+constexpr float Controller_c::LSTEP_PWM_HIGH;
+const int Controller_c::LSTEP_RISE_COUNT;
+const int Controller_c::LSTEP_FALL_COUNT;
+const int Controller_c::LSTEP_POLARITY_COUNT;
+const unsigned long Controller_c::LSTEP_GAP_MS;
+const unsigned long Controller_c::LSTEP_INITIAL_MS;
+const unsigned long Controller_c::LSTEP_TRANSIENT_MS;
+const unsigned long Controller_c::LSTEP_FINAL_MS;
+const int Controller_c::LSTEP_PAUSE_CALLS;
 
 namespace {
 /** @brief One step-response trial: hold one command, then change it once. */
@@ -88,8 +118,11 @@ Controller_c::Controller_c()
   // counting across trials rather than restarting at 1 each time.
   csv_header_done = false;
   db_header_done = false;
+  gr_header_done = false;
   sat_header_done = false;
   step_header_done = false;
+  ls_header_done = false;
+  lstep_header_done = false;
   trial_num = 0;
   reset();
 }
@@ -141,6 +174,27 @@ void Controller_c::reset() {
   db_last_ms = 0;
   db_complete = false;
 
+  // Same rewinding for the grounded sweep. gr_cool_calls starts at zero so the
+  // first block begins immediately - the pause only applies between blocks.
+  // gr_header_done is left alone, as with db_header_done, so the header lands
+  // at the top of the capture once per session rather than once per sweep.
+  gr_rep = 0;
+  gr_combo = 0;
+  gr_pwm_index = 0;
+  gr_sample = 0;
+  gr_in_run = false;
+  gr_cool_calls = 0;
+  gr_rest_calls = 0;
+  gr_rest_quiet = 0;
+  gr_run_calls = 0;
+  gr_rest_settled = false;
+  gr_rest_anchor = 0;
+  gr_rest_prev = 0;
+  gr_rest_residual = 0;
+  gr_last_count = 0;
+  gr_last_ms = 0;
+  gr_complete = false;
+
   // Same rewinding for the exercise 4 sweep: a new button press starts a fresh
   // ladder rather than continuing the previous one. sat_header_done is again
   // left alone so the header still appears once per session.
@@ -164,6 +218,31 @@ void Controller_c::reset() {
   step_step_ms = 0;
   step_command_ok = false;
   step_complete = false;
+
+  // Same rewinding for the loaded sweep. ls_header_done is left alone so the
+  // header still lands once per session rather than once per sweep.
+  ls_phase = LS_COOL;
+  ls_rep = 0;
+  ls_polarity = 0;
+  ls_pwm_index = 0;
+  ls_sample = 0;
+  ls_phase_calls = 0;
+  ls_block_pause_calls = 0;
+  ls_last_left = 0;
+  ls_last_right = 0;
+  ls_last_ms = 0;
+  ls_complete = false;
+
+  // Same rewinding for the loaded step test. lstep_header_done is left alone
+  // so the header still lands once per session.
+  lstep_trial_index = 0;
+  lstep_phase = STEP_GAP;
+  lstep_sample = 0;
+  lstep_phase_start_ms = 0;
+  lstep_step_ms = 0;
+  lstep_command_ok = false;
+  lstep_pause_calls = 0;
+  lstep_complete = false;
 
   // Unknown until update() performs the first encoder refresh, so treat it as
   // failed rather than assuming a good read.
@@ -240,7 +319,10 @@ void Controller_c::update(Robot_c &robot, RobotWifiAP_c &server) {
   // routine. Exactly one routine should be called here: comment out the one
   // you are not using rather than calling both at the same time.
   if (signal == 1) {
-    testStepResponse(robot, now);
+    // testStepResponse(robot, now);
+    // testGroundDeadband(robot, now);   // 落地死区 + 四向覆盖，见 练习3G-落地死区-操作说明.md
+    // testLoadedSweep(robot, server, now);  // 负载下 Gain / 饱和，见 练习4G-负载Gain饱和-操作说明.md
+    testLoadedStep(robot, server, now);   // 负载下阶跃响应（练习 7-G）
     // testGain(robot, now);
     // testSaturation(robot, now);
     // testDeadband(robot, now);
@@ -264,8 +346,15 @@ void Controller_c::update(Robot_c &robot, RobotWifiAP_c &server) {
     // press needed - which makes it a clean link test. The 14-column record
     // interleaves with the measurement rows on Serial, so any simultaneous
     // Serial capture is unusable; the WiFi path is unaffected.
-    // Comment this back out once the link test is done.
-    publishTelemetry(robot, server, now);
+    // 打开：3G 脱线采集走的就是这条遥测。13 列测量行只进串口（没插线就写进
+    // 虚空），14 列遥测从这里经 WiFi 发出去，两者互不干扰。
+    // ⚠️ 但这意味着**不能同时抓串口** —— 14 列遥测会和 13 列测量行在同一个串口
+    // 上交替出现，抓下来的是废文件。脱线采集只抓 WiFi。
+    //
+    // ⚠️ 2026-11-01 起为了练习 4-G 关掉了：负载扫描的 11 列测量行现在自己走
+    // WiFi（testLoadedSweep 里 server.printlnf），14 列遥测一旦同时开着，两种
+    // 行会混进同一条 WiFi 流，抓下来同样没法解析。等 4-G 跑完再决定开哪条。
+    // publishTelemetry(robot, server, now);
 
   }
 }
@@ -716,6 +805,315 @@ void Controller_c::testDeadband(Robot_c &robot, unsigned long now) {
 }
 
 // ---------------------------------------------------------------------------
+// Exercise 3-G: grounded deadband sweep.
+//
+// The exercise 3 measurement, repeated with the chassis resting on the test
+// surface and walked across all four wheel/direction combinations.
+//
+// What changes, and what deliberately does not. The measurement is unchanged:
+// every trial still starts from a verified stop, still drives ONE wheel, still
+// takes 1.0s of 50ms samples, and still writes the same 13 columns. That is
+// what makes the two captures comparable - the only intended difference is the
+// loading condition and how many combinations were covered.
+//
+// Driving one wheel on the ground pivots the robot about the other one rather
+// than running it away, which is convenient but still rotates the chassis, and
+// a USB cable does not survive many blocks of that. So a block ends with a
+// gate: motors held at zero until the operator presses the button, which is
+// when the robot gets lifted back to its starting position.
+// ---------------------------------------------------------------------------
+
+int Controller_c::groundComboCount() const {
+  return 4;
+}
+
+int Controller_c::groundComboWheel(int combo) const {
+  // Combos 0 and 1 are the left wheel, 2 and 3 the right.
+  return (combo < 2) ? 0 : 1;
+}
+
+int Controller_c::groundComboDirection(int combo) const {
+  // Forward and reverse alternate, so every repeat walks the same order and a
+  // repeat-to-repeat comparison is made under an identical sequence.
+  return ((combo % 2) == 0) ? 1 : -1;
+}
+
+int32_t Controller_c::groundWheelCount(Robot_c &robot) {
+  // Same rule as the airborne sweep: read the snapshot update() already
+  // refreshed this cycle. Calling getEncoders() here would refresh the cache,
+  // placing the two wheels at different instants and spending more of the 10ms
+  // budget on I2C.
+  if (groundComboWheel(gr_combo) == 0) {
+    return robot.getLeftEncoderCount();
+  }
+  return robot.getRightEncoderCount();
+}
+
+int32_t Controller_c::groundOtherCount(Robot_c &robot) {
+  if (groundComboWheel(gr_combo) == 0) {
+    return robot.getRightEncoderCount();
+  }
+  return robot.getLeftEncoderCount();
+}
+
+int Controller_c::groundLevelCount() const {
+  return (int)((GR_PWM_MAX - GR_PWM_MIN) / GR_PWM_STEP) + 1;
+}
+
+float Controller_c::groundPwm() const {
+  float magnitude = GR_PWM_MIN + (float)gr_pwm_index * GR_PWM_STEP;
+  if (groundComboDirection(gr_combo) < 0) {
+    return -magnitude;
+  }
+  return magnitude;
+}
+
+void Controller_c::groundApplyCommand(Robot_c &robot) {
+  float pwm = groundPwm();
+
+  // Only the driven wheel is commanded. The other channel stays at zero on
+  // purpose: with the chassis on the ground that wheel is being dragged, and
+  // its encoder is evidence about the load rather than a measurement of
+  // itself. It is still reported, as other_encoder_count.
+  if (groundComboWheel(gr_combo) == 0) {
+    robot.setMotorPWM(pwm, 0.0f);
+  } else {
+    robot.setMotorPWM(0.0f, pwm);
+  }
+}
+
+bool Controller_c::groundStepRest(Robot_c &robot) {
+
+  // Hold the motors off for the whole rest: a wheel already turning needs less
+  // torque than one breaking away from a stop, and only the second of those
+  // answers this exercise.
+  robot.setMotorPWM(0, 0);
+
+  int32_t count = groundWheelCount(robot);
+
+  if (gr_rest_calls == 0) {
+    // Anchored right after the command went to zero, so the residual below
+    // includes the coast-down. On the ground that coast is longer than in the
+    // air, and it is worth keeping as a measurement.
+    gr_rest_anchor = count;
+    gr_rest_prev = count;
+    gr_rest_quiet = 0;
+  }
+
+  // "The count did not change" only proves a stopped wheel if the read
+  // succeeded. A failed refresh leaves the cache frozen, which is otherwise
+  // indistinguishable from perfect stillness.
+  if (!last_encoder_read_ok) {
+    gr_rest_quiet = 0;
+  } else if (count == gr_rest_prev) {
+    gr_rest_quiet = gr_rest_quiet + 1;
+  } else {
+    gr_rest_quiet = 0;
+  }
+  gr_rest_prev = count;
+  gr_rest_calls = gr_rest_calls + 1;
+  gr_rest_residual = count - gr_rest_anchor;
+
+  bool long_enough = (gr_rest_calls >= GR_REST_MIN_CALLS);
+  bool quiet_enough = (gr_rest_quiet >= GR_REST_QUIET_CALLS);
+  bool out_of_patience = (gr_rest_calls >= GR_REST_MAX_CALLS);
+
+  if ((long_enough && quiet_enough) || out_of_patience) {
+    // Reported per trial, so "T_rest was long enough" stays a measurement
+    // rather than an assumption about this surface.
+    gr_rest_settled = quiet_enough;
+    return true;
+  }
+  return false;
+}
+
+void Controller_c::groundStepRun(Robot_c &robot, unsigned long now) {
+
+  gr_run_calls = gr_run_calls + 1;
+  if (gr_run_calls < GR_SAMPLE_CALLS) {
+    return;
+  }
+  gr_run_calls = 0;
+
+  // Re-sent on each sample boundary rather than every cycle. The value does
+  // not change within a trial, so this is only insurance against a dropped I2C
+  // write, and once per 50ms is soon enough for that.
+  groundApplyCommand(robot);
+
+  int32_t count = groundWheelCount(robot);
+  int32_t other = groundOtherCount(robot);
+
+  // The interval is measured, never assumed to be GR_SAMPLE_CALLS x 10ms.
+  float delta_ms = (float)(now - gr_last_ms);
+  float speed_cps = 0.0f;
+  if (delta_ms > 1.0f) {
+    speed_cps = (float)(count - gr_last_count) / delta_ms * 1000.0f;
+  }
+
+  gr_sample = gr_sample + 1;
+
+  if (Serial) {
+    if (!gr_header_done) {
+      // Byte-identical to the airborne sweep's header on purpose: one analysis
+      // script and one notebook can then read the two captures, and the files
+      // can be concatenated when the wheel/direction labels do not collide.
+      Serial.println("wheel,direction,PWM,trial_num,sample_num,speed_cps,speed_mm_s,dt_ms,time_ms,encoder_count,other_encoder_count,rest_residual_counts,rest_settled");
+      gr_header_done = true;
+    }
+
+    float mm_per_count = (PI * WHEEL_DIAMETER_MM) / ENCODER_COUNTS_PER_REV;
+    float pwm = groundPwm();
+
+    // Both labels follow from the command actually being sent, so neither can
+    // drift out of agreement with the PWM column.
+    const char *wheel_label = (groundComboWheel(gr_combo) == 0) ? "left" : "right";
+    const char *direction_label = (pwm < 0.0f) ? "reverse" : "forward";
+
+    Serial.print(wheel_label);
+    Serial.print(',');
+    Serial.print(direction_label);
+    Serial.print(',');
+    Serial.print((int)pwm);
+    Serial.print(',');
+    Serial.print(gr_rep + 1);
+    Serial.print(',');
+    Serial.print(gr_sample);
+    Serial.print(',');
+    Serial.print(speed_cps, 3);
+    Serial.print(',');
+    Serial.print(speed_cps * mm_per_count, 3);
+    Serial.print(',');
+    Serial.print(delta_ms, 1);
+    Serial.print(',');
+    Serial.print(now);
+    Serial.print(',');
+    Serial.print((long)count);
+    Serial.print(',');
+    Serial.print((long)other);
+    Serial.print(',');
+    Serial.print((long)gr_rest_residual);
+    Serial.print(',');
+    Serial.println(gr_rest_settled ? 1 : 0);
+  }
+
+  gr_last_count = count;
+  gr_last_ms = now;
+
+  if (gr_sample >= GR_SAMPLES_PER_TRIAL) {
+    // Trial over. Hand back to the rest phase, whose first act is to command
+    // zero, so the motors are not stopped explicitly here.
+    gr_in_run = false;
+    gr_rest_calls = 0;
+    gr_rest_quiet = 0;
+    gr_rest_settled = false;
+    groundAdvance();
+  }
+}
+
+void Controller_c::groundAdvance() {
+
+  gr_pwm_index = gr_pwm_index + 1;
+
+  if (gr_pwm_index < groundLevelCount()) {
+    return;
+  }
+
+  // One combination is finished. Hold the motors off for a fixed interval
+  // before the next block rather than rolling straight into it: the pause is
+  // what makes the inter-block condition the same every time, and it leaves
+  // room to lift the robot back if it has wandered.
+  gr_pwm_index = 0;
+  gr_cool_calls = GR_BLOCK_COOL_CALLS;
+
+  gr_combo = gr_combo + 1;
+  if (gr_combo < groundComboCount()) {
+    return;
+  }
+
+  gr_combo = 0;
+  gr_rep = gr_rep + 1;
+
+  if (gr_rep >= GR_REPEATS) {
+    gr_complete = true;
+  }
+}
+
+void Controller_c::testGroundDeadband(Robot_c &robot, unsigned long now) {
+
+  // The ladder has been walked its full number of passes. Stop explicitly on
+  // both channels, say so, and release the signal so the button can start a
+  // fresh sweep. setSignal(0) calls reset(), which is also what rewinds the
+  // counters - so nothing inside the sweep may call it, or a run in progress
+  // would be wiped back to its first block.
+  if (gr_complete) {
+    robot.setMotorPWM(0, 0);
+    if (Serial) {
+      Serial.println("[gr] sweep complete");
+    }
+    setSignal(0);
+    return;
+  }
+
+  // A press during a powered run aborts. On the ground this matters more than
+  // it did in the air: the robot is free to drive into whatever is in front of
+  // it, so the button has to be a stop that does not require reaching for the
+  // power switch. The first trial of the first block is exempt, so the press
+  // that started the sweep can never be read as the press that stops it.
+  bool past_first_trial = (gr_rep > 0) || (gr_combo > 0) || (gr_pwm_index > 0);
+  if (gr_in_run && past_first_trial && robot.isButtonPressed()) {
+    robot.setMotorPWM(0, 0);
+    if (Serial) {
+      Serial.println("[gr] aborted");
+    }
+    setSignal(0);
+    return;
+  }
+
+  // ---- Fixed pause between blocks ----
+  // Deliberately NOT a button: pressing it nudges the chassis, and the reason
+  // a block exists is that the next one starts from the same state. Holding the
+  // motors off for a fixed interval also makes the inter-block condition
+  // identical every time, instead of depending on how fast the operator reacts.
+  // The normal rest check takes over once the pause expires.
+  if (gr_cool_calls > 0) {
+    robot.setMotorPWM(0, 0);
+
+    // A press stops the sweep here too. The motors are already off, but the
+    // pause is exactly when a problem gets noticed, and stopping before the
+    // next block starts is more useful than stopping one second into it.
+    // Keeping the rule uniform - a press always stops the sweep - is easier to
+    // reason about than one with an exception for this window.
+    if (robot.isButtonPressed()) {
+      if (Serial) {
+        Serial.println("[gr] aborted");
+      }
+      setSignal(0);
+      return;
+    }
+
+    gr_cool_calls = gr_cool_calls - 1;
+    return;
+  }
+
+  if (!gr_in_run) {
+    if (groundStepRest(robot)) {
+      // The rest is over. Registering the initial count and applying the test
+      // command are the last two steps of the timeline, so they happen here on
+      // the transition rather than on the call after it.
+      gr_last_count = groundWheelCount(robot);
+      gr_last_ms = now;
+      gr_run_calls = 0;
+      gr_sample = 0;
+      gr_in_run = true;
+      groundApplyCommand(robot);
+    }
+    return;
+  }
+
+  groundStepRun(robot, now);
+}
+
+// ---------------------------------------------------------------------------
 // Exercise 4: saturation sweep.
 //
 // The same ladder idea aimed at the top of the range. One thing is different:
@@ -980,6 +1378,451 @@ void Controller_c::sweepStep(Robot_c &robot, unsigned long now) {
     sat_phase = SAT_COOL;
     sat_phase_calls = 0;
     saturationAdvance();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Exercise 4-G: loaded gain and saturation sweep.
+//
+// Exercise 4's protocol, walked with the robot resting on its own wheels.
+// Everything that decides what a number means - cool, settle, measure, 50ms
+// sampling - is copied from exercise 4 unchanged; the only differences are the
+// load, the lower start of the ladder, and the opposite-pair command.
+// ---------------------------------------------------------------------------
+
+int Controller_c::loadedLevelCount() const {
+  return (int)((LS_PWM_MAX - LS_PWM_MIN) / LS_PWM_STEP) + 1;
+}
+
+float Controller_c::loadedLeftCommand() const {
+  float magnitude = LS_PWM_MIN + (float)ls_pwm_index * LS_PWM_STEP;
+
+  // Clamped before it is ever sent, for the same reason as exercise 4: a typo
+  // in the constants must not drive past the supported magnitude.
+  magnitude = constrain(magnitude, 0.0f, LS_PWM_LIMIT);
+
+  // Polarity 0 drives left forward; polarity 1 mirrors the pair. Both wheels
+  // therefore see both directions inside every repeat, which is what lets the
+  // analysis separate a direction effect from a session effect.
+  return (ls_polarity == 0) ? magnitude : -magnitude;
+}
+
+void Controller_c::loadedApplyCommand(Robot_c &robot) {
+  float left = loadedLeftCommand();
+
+  // Opposite pair: the two reaction torques cancel, and the chassis turns
+  // about its own centre rather than being pushed across the surface. The
+  // right wheel's command is derived here, never stored separately, so the
+  // rows cannot disagree about which polarity is running.
+  robot.setMotorPWM(left, -left);
+}
+
+void Controller_c::loadedEmitRows(RobotWifiAP_c &server, int32_t left,
+                                  int32_t right, float delta_ms,
+                                  unsigned long now) {
+
+  const char *header =
+    "wheel,direction,PWM,trial_num,sample_num,settled_speed_cps,speed_mm_s,"
+    "dt_ms,time_ms,encoder_count,other_encoder_count";
+
+  // One header per session, to both transports. The WiFi copy is what the
+  // capture script needs: on an untethered run it is the only copy.
+  if (!ls_header_done) {
+    Serial.println(header);
+    server.printlnf("%s", header);
+    ls_header_done = true;
+  }
+
+  float left_command = loadedLeftCommand();
+  float mm_per_count = (PI * WHEEL_DIAMETER_MM) / ENCODER_COUNTS_PER_REV;
+
+  struct Row {
+    const char *wheel;
+    float command;
+    int32_t count;     // this wheel's count at this instant
+    int32_t previous;  // this wheel's count one sample ago
+    int32_t other;     // the other wheel's count at the same instant
+  };
+  Row rows[2] = {
+    {"left", left_command, left, ls_last_left, right},
+    {"right", -left_command, right, ls_last_right, left},
+  };
+
+  for (int i = 0; i < 2; i++) {
+    // The interval is measured, never assumed to be 5 x 10ms.
+    float speed_cps = 0.0f;
+    if (delta_ms > 1.0f) {
+      speed_cps = (float)(rows[i].count - rows[i].previous) / delta_ms * 1000.0f;
+    }
+
+    // Derived from the command actually sent, so the label cannot disagree
+    // with the PWM column.
+    const char *direction_label = (rows[i].command < 0.0f) ? "reverse" : "forward";
+
+    // One line, built once and sent to both transports: serial for a tethered
+    // backup, WiFi for the untethered run that is the actual measurement.
+    char line[160];
+    snprintf(line, sizeof(line),
+             "%s,%s,%d,%d,%d,%.3f,%.3f,%.1f,%lu,%ld,%ld",
+             rows[i].wheel, direction_label, (int)rows[i].command,
+             ls_rep + 1, ls_sample, speed_cps, speed_cps * mm_per_count,
+             delta_ms, now, (long)rows[i].count, (long)rows[i].other);
+
+    Serial.println(line);
+    server.printlnf("%s", line);
+  }
+}
+
+void Controller_c::loadedAdvance() {
+
+  // Level first, then polarity, then repeat - repeats stay OUTERMOST for the
+  // reason exercise 4 gives: session drift must land on every level equally
+  // instead of accumulating along the PWM axis and faking a plateau.
+  ls_pwm_index = ls_pwm_index + 1;
+
+  if (ls_pwm_index < loadedLevelCount()) {
+    return;
+  }
+
+  ls_pwm_index = 0;
+  ls_polarity = ls_polarity + 1;
+  ls_block_pause_calls = LS_BLOCK_PAUSE_CALLS;
+
+  if (ls_polarity < LS_POLARITY_COUNT) {
+    return;
+  }
+
+  ls_polarity = 0;
+  ls_rep = ls_rep + 1;
+
+  if (ls_rep >= LS_REPEATS) {
+    ls_complete = true;
+  }
+}
+
+void Controller_c::testLoadedSweep(Robot_c &robot, RobotWifiAP_c &server,
+                                   unsigned long now) {
+
+  if (ls_complete) {
+    robot.setMotorPWM(0, 0);
+    Serial.println("[ls] sweep complete");
+    server.printlnf("[ls] sweep complete");
+    setSignal(0);
+    return;
+  }
+
+  // A press while actually measuring ends the sweep. Armed only from the
+  // second trial on, so the press that started the sweep can never stop it.
+  bool past_first_trial = (ls_rep > 0) || (ls_polarity > 0) || (ls_pwm_index > 0);
+  if (ls_phase == LS_MEASURE && past_first_trial && robot.isButtonPressed()) {
+    robot.setMotorPWM(0, 0);
+    Serial.println("[ls] aborted");
+    server.printlnf("[ls] aborted");
+    setSignal(0);
+    return;
+  }
+
+  // Fixed pause between blocks. The motors stay off on every call of it, not
+  // just the first, so a dropped I2C write cannot leave the previous command
+  // running through the pause. A press stops the sweep here too: the pause is
+  // exactly when a problem gets noticed.
+  if (ls_block_pause_calls > 0) {
+    robot.setMotorPWM(0, 0);
+
+    if (robot.isButtonPressed()) {
+      Serial.println("[ls] aborted");
+      server.printlnf("[ls] aborted");
+      setSignal(0);
+      return;
+    }
+
+    ls_block_pause_calls = ls_block_pause_calls - 1;
+    return;
+  }
+
+  if (ls_phase == LS_COOL) {
+    robot.setMotorPWM(0, 0);
+    ls_phase_calls = ls_phase_calls + 1;
+    if (ls_phase_calls >= LS_COOL_CALLS) {
+      ls_phase = LS_SETTLE;
+      ls_phase_calls = 0;
+      loadedApplyCommand(robot);
+    }
+    return;
+  }
+
+  if (ls_phase == LS_SETTLE) {
+    // Run-up happens here and none of it is reported. The first measuring
+    // sample is a full sampling interval after this phase ends, so the settling
+    // transient cannot leak into the average.
+    ls_phase_calls = ls_phase_calls + 1;
+
+    // Re-sent every 100ms as insurance against a dropped I2C write, exactly as
+    // in exercise 4.
+    if ((ls_phase_calls % 10) == 0) {
+      loadedApplyCommand(robot);
+    }
+
+    if (ls_phase_calls >= LS_SETTLE_CALLS) {
+      ls_phase = LS_MEASURE;
+      ls_phase_calls = 0;
+      ls_sample = 0;
+      ls_last_left = robot.getLeftEncoderCount();
+      ls_last_right = robot.getRightEncoderCount();
+      ls_last_ms = now;
+    }
+    return;
+  }
+
+  // LS_MEASURE.
+  ls_phase_calls = ls_phase_calls + 1;
+  if (ls_phase_calls < LS_SAMPLE_CALLS) {
+    return;
+  }
+  ls_phase_calls = 0;
+
+  // Re-sent on each sample boundary rather than every cycle: the value does not
+  // change within a trial, so this is only insurance against a dropped write.
+  loadedApplyCommand(robot);
+
+  int32_t left = robot.getLeftEncoderCount();
+  int32_t right = robot.getRightEncoderCount();
+
+  float delta_ms = (float)(now - ls_last_ms);
+  ls_sample = ls_sample + 1;
+
+  loadedEmitRows(server, left, right, delta_ms, now);
+
+  ls_last_left = left;
+  ls_last_right = right;
+  ls_last_ms = now;
+
+  if (ls_sample >= LS_SAMPLES_PER_TRIAL) {
+    ls_phase = LS_COOL;
+    ls_phase_calls = 0;
+    loadedAdvance();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Exercise 7-G: loaded step response.
+//
+// Exercise 7's protocol with the robot resting on its wheels. Both wheels are
+// driven as an opposite pair, and both are recorded in every row, so one run
+// gives the rise and fall response of each wheel in both directions.
+// ---------------------------------------------------------------------------
+
+int Controller_c::loadedStepTrialCount() const {
+  return LSTEP_POLARITY_COUNT * (LSTEP_RISE_COUNT + LSTEP_FALL_COUNT);
+}
+
+int Controller_c::loadedStepPolarity(int index) const {
+  int per_polarity = LSTEP_RISE_COUNT + LSTEP_FALL_COUNT;
+  if (per_polarity <= 0) {
+    return 0;
+  }
+  return (index / per_polarity) % LSTEP_POLARITY_COUNT;
+}
+
+bool Controller_c::loadedStepIsRise(int index) const {
+  int per_polarity = LSTEP_RISE_COUNT + LSTEP_FALL_COUNT;
+  if (per_polarity <= 0) {
+    return true;
+  }
+  return (index % per_polarity) < LSTEP_RISE_COUNT;
+}
+
+void Controller_c::loadedStepCommands(int index, float &pwm_initial,
+                                      float &pwm_final) const {
+  // A rising trial holds the low command and steps up; a falling trial does the
+  // reverse. Both come from the index, so the commands, the labels and the
+  // split can never disagree about what a trial was.
+  if (loadedStepIsRise(index)) {
+    pwm_initial = LSTEP_PWM_LOW;
+    pwm_final = LSTEP_PWM_HIGH;
+  } else {
+    pwm_initial = LSTEP_PWM_HIGH;
+    pwm_final = LSTEP_PWM_LOW;
+  }
+}
+
+bool Controller_c::loadedStepApply(Robot_c &robot, float magnitude,
+                                   int polarity) {
+  float left = (polarity == 0) ? magnitude : -magnitude;
+  return robot.setMotorPWM(left, -left);
+}
+
+void Controller_c::loadedStepEmitRow(Robot_c &robot, RobotWifiAP_c &server,
+                                     unsigned long now) {
+
+  const char *header =
+    "trial_id,split,sample_num,timestamp_ms,step_timestamp_ms,left_pwm,"
+    "right_pwm,phase,left_encoder_count,right_encoder_count";
+
+  // One header per session, to both transports. Only the header goes to
+  // Serial: at 100 rows/s the rows themselves would eat most of the serial
+  // link and distort the timing they are supposed to describe.
+  if (!lstep_header_done) {
+    Serial.println(header);
+    server.printlnf("%s", header);
+    lstep_header_done = true;
+  }
+
+  float pwm_initial, pwm_final;
+  loadedStepCommands(lstep_trial_index, pwm_initial, pwm_final);
+
+  // The row written at the boundary carries the command that was in force
+  // while the counts were read, exactly as in exercise 7.
+  float commanded;
+  const char *phase_label;
+  if (lstep_phase == STEP_INITIAL_HOLD) {
+    commanded = pwm_initial;
+    phase_label = "initial_hold";
+  } else if (lstep_phase == STEP_TRANSIENT) {
+    commanded = pwm_final;
+    phase_label = "transient";
+  } else {
+    commanded = pwm_final;
+    phase_label = "final_hold";
+  }
+
+  int polarity = loadedStepPolarity(lstep_trial_index);
+  float left_pwm = (polarity == 0) ? commanded : -commanded;
+  float right_pwm = -left_pwm;
+
+  // Trial label: p0_rise_1..p0_fall_5, p1_rise_1..p1_fall_5. The polarity is
+  // part of the id because the two blocks are different transitions.
+  int per_polarity = LSTEP_RISE_COUNT + LSTEP_FALL_COUNT;
+  int k = (per_polarity > 0) ? (lstep_trial_index % per_polarity) : 0;
+  bool rising = loadedStepIsRise(lstep_trial_index);
+  int number = rising ? (k + 1) : (k - LSTEP_RISE_COUNT + 1);
+  const char *split = rising ? "fit" : "held back";
+
+  char trial_id[16];
+  snprintf(trial_id, sizeof(trial_id), "p%d_%s_%d", polarity,
+           rising ? "rise" : "fall", number);
+
+  char line[128];
+  snprintf(line, sizeof(line), "%s,%s,%d,%lu,%lu,%d,%d,%s,%ld,%ld",
+           trial_id, split, lstep_sample, now, lstep_step_ms,
+           (int)left_pwm, (int)right_pwm, phase_label,
+           (long)robot.getLeftEncoderCount(),
+           (long)robot.getRightEncoderCount());
+
+  server.printlnf("%s", line);
+}
+
+void Controller_c::testLoadedStep(Robot_c &robot, RobotWifiAP_c &server,
+                                  unsigned long now) {
+
+  if (lstep_complete) {
+    robot.setMotorPWM(0, 0);
+    Serial.println("[lstep] test complete");
+    server.printlnf("[lstep] test complete");
+    setSignal(0);
+    return;
+  }
+
+  // A press stops the test. Armed only after the first trial has started, so
+  // the press that started it can never stop it.
+  if (lstep_trial_index > 0 && robot.isButtonPressed()) {
+    robot.setMotorPWM(0, 0);
+    Serial.println("[lstep] aborted");
+    server.printlnf("[lstep] aborted");
+    setSignal(0);
+    return;
+  }
+
+  // Fixed pause when the sweep changes polarity. Motors stay off on every call
+  // of it, so a dropped I2C write cannot leave the previous command running.
+  if (lstep_pause_calls > 0) {
+    robot.setMotorPWM(0, 0);
+
+    if (robot.isButtonPressed()) {
+      Serial.println("[lstep] aborted");
+      server.printlnf("[lstep] aborted");
+      setSignal(0);
+      return;
+    }
+
+    lstep_pause_calls = lstep_pause_calls - 1;
+    return;
+  }
+
+  // First call of a sweep: anchor the opening gap at the current time, so it
+  // runs its full length instead of ending immediately against a stale zero.
+  if (lstep_phase_start_ms == 0) {
+    lstep_phase_start_ms = now;
+  }
+
+  float pwm_initial, pwm_final;
+  loadedStepCommands(lstep_trial_index, pwm_initial, pwm_final);
+  int polarity = loadedStepPolarity(lstep_trial_index);
+
+  if (lstep_phase == STEP_GAP) {
+    // Nothing is recorded here: the wheels are still winding down from the
+    // previous trial, and a row labelled as a hold would describe something
+    // that did not happen.
+    robot.setMotorPWM(0, 0);
+    if (now - lstep_phase_start_ms >= LSTEP_GAP_MS) {
+      lstep_phase = STEP_INITIAL_HOLD;
+      lstep_phase_start_ms = now;
+      lstep_sample = 0;
+      lstep_command_ok = false;
+      // Fixed before any row is written, because a row during the hold cannot
+      // know a time that has not happened yet. The real edge lands within one
+      // controller tick of this stamp.
+      lstep_step_ms = now + LSTEP_INITIAL_MS;
+    }
+    return;
+  }
+
+  // Snapshot before the transition is evaluated, so the boundary row carries
+  // the command that was in force while the counts were read.
+  loadedStepEmitRow(robot, server, now);
+  lstep_sample = lstep_sample + 1;
+
+  if (lstep_phase == STEP_INITIAL_HOLD) {
+    // Retried until acknowledged rather than re-sent every cycle.
+    if (!lstep_command_ok) {
+      lstep_command_ok = loadedStepApply(robot, pwm_initial, polarity);
+    }
+    if (now - lstep_phase_start_ms >= LSTEP_INITIAL_MS) {
+      lstep_phase = STEP_TRANSIENT;
+      lstep_command_ok = false;
+    }
+    return;
+  }
+
+  if (lstep_phase == STEP_TRANSIENT) {
+    if (!lstep_command_ok) {
+      lstep_command_ok = loadedStepApply(robot, pwm_final, polarity);
+    }
+    if (now - lstep_step_ms >= LSTEP_TRANSIENT_MS) {
+      lstep_phase = STEP_FINAL_HOLD;
+      lstep_phase_start_ms = now;
+    }
+    return;
+  }
+
+  // STEP_FINAL_HOLD: the second command is held long enough that the settled
+  // speed can be read off the tail rather than extrapolated.
+  if (!lstep_command_ok) {
+    lstep_command_ok = loadedStepApply(robot, pwm_final, polarity);
+  }
+  if (now - lstep_phase_start_ms >= LSTEP_FINAL_MS) {
+    int previous_polarity = polarity;
+    lstep_trial_index = lstep_trial_index + 1;
+    lstep_phase = STEP_GAP;
+    lstep_phase_start_ms = now;
+    lstep_sample = 0;
+    lstep_command_ok = false;
+
+    if (lstep_trial_index >= loadedStepTrialCount()) {
+      lstep_complete = true;
+    } else if (loadedStepPolarity(lstep_trial_index) != previous_polarity) {
+      lstep_pause_calls = LSTEP_PAUSE_CALLS;
+    }
   }
 }
 
