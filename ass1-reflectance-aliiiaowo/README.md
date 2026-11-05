@@ -11,7 +11,7 @@ Group 119 · Line Following · 2026-11-05 · GitHub 账号 Aliiiaowo
 | 练习 2 白底重复摆放 | 3 次摆放，每次 50 个五路快照，共 750 条读数 |
 | 练习 2 灰白底探索 | 3 次摆放，共 750 条读数，用户说明可能仅中间三路覆盖目标区域，正式对照待重测 |
 | 分析 | 五路白底参考、批内与批间波动、箱线图、时间序列、执行过的课程笔记本副本 |
-| 与循迹仿真的联系 | 已形成通道参考与重复性证据，模型参数接入及真机/仿真对比为后续工作 |
+| 仿真基线 | 已跑通 Processing 4.5.7 Sandbox；新 A3 赛道一次 30 秒、3,000 行固定步长记录；模型标定与真机对照待完成 |
 
 ## 会议先看这两份
 
@@ -22,6 +22,12 @@ Group 119 · Line Following · 2026-11-05 · GitHub 账号 Aliiiaowo
 完整结果与图见[练习 2 分析报告](analysis/SurfaceSensors02-analysis.md)。
 
 代码编译、数据复核与当前 GitHub 同步情况见[检查记录](notes/verification.md)。
+
+## 仿真进展
+
+[运行记录、原始仿真 CSV 与轨迹图](simulation/README.md)；[组员成果核查与后续计划](simulation/repository-review.md)。
+
+已区分旧矩形赛道和组员新 A3 赛道，记录版本与地图 SHA。30 秒运行中 FOLLOWING 26.95 s、SEARCHING 3.05 s、STOPPED 0 s；这些为一次模型运行的控制状态统计，不是真机成功率或跟踪误差。
 
 ## 五路白底参考
 

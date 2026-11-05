@@ -1,0 +1,35 @@
+{
+  "rows": 3000,
+  "simulation_duration_s": 30.0,
+  "fixed_step_ms": 10,
+  "independent_runs": 1,
+  "mode_counts": {
+    "1": 2695,
+    "2": 305
+  },
+  "mode_seconds": {
+    "1": 26.95,
+    "2": 3.0500000000000003
+  },
+  "mode_names": {
+    "0": "WAITING",
+    "1": "FOLLOWING",
+    "2": "SEARCHING",
+    "3": "STOPPED"
+  },
+  "final_pose": {
+    "pose_x_mm": 120.81831,
+    "pose_y_mm": 101.26129,
+    "pose_theta_rad": 9.427425
+  },
+  "left_pwm_range": [
+    -35.0,
+    45.0
+  ],
+  "right_pwm_range": [
+    35.0,
+    61.0
+  ],
+  "source": "Processing model execution; not physical-robot measurements",
+  "interpretation": "Controller SEARCHING time is a state-machine diagnostic, not externally measured tracking error."
+}

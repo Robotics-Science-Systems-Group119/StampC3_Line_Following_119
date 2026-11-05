@@ -1,0 +1,91 @@
+{
+  "record_date": "2026-11-05",
+  "timezone": "Europe/London",
+  "repository": "Robotics-Science-Systems-Group119/StampC3_Line_Following_119",
+  "reviewed_revision": "7711a1ca460b09bcb5e8097a0548e49c62662367",
+  "processing_version_observed_in_editor": "4.5.7",
+  "previous_download_source_directory": "D:\\robot ss\\StampC3_Line_Following_119-main\\DigitalTwin",
+  "downloaded_pde_bytes_match_reviewed_revision": false,
+  "downloaded_pde_text_match_reviewed_revision": true,
+  "previous_download_map": {
+    "width_px": 420,
+    "height_px": 297,
+    "sha256": "56d2bd276fa12c01323d972087a60a5f78184d4a67a71e5f4e396c2dfae1a085"
+  },
+  "reviewed_latest_map": {
+    "width_px": 420,
+    "height_px": 297,
+    "sha256": "aecabc267ec6d865c1569650aa34821c40f9d4cc4a9a4b79fa373edb7af70f8a"
+  },
+  "runtime_mode": "Sandbox",
+  "live_robot_connected": false,
+  "existing_live_session_numeric_csv_exported": false,
+  "evidence_scope": "Old rectangular-map UI screenshot plus a fresh latest-map 30-second Processing execution with observational CSV hooks, source identity, summary and trajectory plot; no physical-robot comparison.",
+  "configuration": {
+    "simulation_step_ms": 10,
+    "control_interval_ms": 10,
+    "graph_sample_period_ms": 20,
+    "graph_window_ms": 5000,
+    "surface_offset_x_mm": 135.0,
+    "surface_offset_y_mm": 0.0,
+    "initial_pose": {
+      "x_mm": 0.0,
+      "y_mm": 0.0,
+      "theta_rad": -1.5707963267948966
+    },
+    "wheel_radius_mm": 16.0,
+    "wheel_separation_mm": 90.0,
+    "encoder_counts_per_revolution": 358.3,
+    "controller": {
+      "base_pwm": 45,
+      "gain": 0.01,
+      "threshold": 1400,
+      "recovery_left_pwm": -35,
+      "recovery_right_pwm": 35,
+      "recovery_timeout_ms": 5000
+    },
+    "surface_model": {
+      "white_reading": 400,
+      "black_reading": 2000,
+      "point_sampling": true,
+      "noise": false,
+      "per_channel_calibration": false
+    },
+    "motor_model": {
+      "maximum_speed_mm_per_ms": 0.25,
+      "linear_instantaneous": true,
+      "deadband": false,
+      "dynamic_lag": false
+    }
+  },
+  "source_files": {
+    "DigitalTwin/Controller.pde": "fce46ebffc37eedf2189634199f7fd4c2bfebfb8b2673016f38b55ec737be79f",
+    "DigitalTwin/data/line_track_A3.pdf": "1df22d4bcd6b447c991b0100a101352c433d534ced597f658436a7360af526f5",
+    "DigitalTwin/data/line_track_A3.svg": "17a7bba247f1ef21246523043ec4f4c9d0a7c93e99029080d7c721b2e2fee6ff",
+    "DigitalTwin/data/surface.png": "aecabc267ec6d865c1569650aa34821c40f9d4cc4a9a4b79fa373edb7af70f8a",
+    "DigitalTwin/DigitalTwin.pde": "75b86e16c5dd6f04a79530351c29f6941dedd6614c7cb29fb5f2439ee82c340f",
+    "DigitalTwin/Graphing.pde": "281a61f8eaeac6413e86f1619dd780243ec611263e631cf3afb3f81176ed3b95",
+    "DigitalTwin/MotorsModel.pde": "c6d0a6b621201d154b4a63204b570f1ef201bc4dbcdabf15967ce9b273029152",
+    "DigitalTwin/OdometryModel.pde": "1e83ed6f1f32d12f217d42594587210d79fc39a9245b9b64817065b4da9d5ba9",
+    "DigitalTwin/RobotSimulation.pde": "24466ee68dbbfd971fe28923189620a36ae1966e5e48121627aabc518ccd92c7",
+    "DigitalTwin/Simulator.pde": "15f81b3e865e5a12d2b6a2629bbc3daef84cc15967849f4a4f9d1201946f80f6",
+    "DigitalTwin/sketch.properties": "ad56fbb5fd26c9f43a54915de90f85ff7b0f4ad8ae083768820f111817362afb",
+    "DigitalTwin/surface.png": "7272671f4f3121966cbf98579b2750a6e3fead7e0dd5a6618547c8317991dd52",
+    "DigitalTwin/surface2.png": "b3de94fc842c0137a3bf43f035af318b85745a7ae92edbb51711881a6e28ba48",
+    "DigitalTwin/SurfaceSensorModel.pde": "c54836e3815437807fd88772b6d04430f1246f9dd1a117390dd4bf445d9ab104",
+    "DigitalTwin/TaskTimer.pde": "16b0598296e7768641a7406c9b1481adac1f88739598b27156b224d4edc7e82b",
+    "DigitalTwin/TCPTelemetry.pde": "9a6836bab339c28effc54cf758fc3a8463463ca868cb09c2ed39ce4e54bec86e"
+  },
+  "new_capture": {
+    "source_revision": "7711a1ca460b09bcb5e8097a0548e49c62662367",
+    "duration_simulation_ms": 30000,
+    "rows": 3000,
+    "independent_runs": 1,
+    "model_and_controller_unchanged": true,
+    "logging_hook": "After each fixed-step robot.updatePhysics; sensor readings cached before integration",
+    "raw_csv": "data/baseline-30s.csv",
+    "raw_csv_sha256": "cb5f38ed2ef570e54e5043f19245ac0d65c665788e9597a89c94c0ad2eed3f1d",
+    "source_hashes": "source-hashes.json",
+    "stopping_rule": "noLoop after the 30000 ms row is written and writer is closed"
+  }
+}

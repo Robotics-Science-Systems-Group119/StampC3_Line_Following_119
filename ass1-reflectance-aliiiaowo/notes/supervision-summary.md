@@ -10,6 +10,12 @@
 4. 采集灰白底三次探索记录，共 750 条读数。采样后发现目标区域可能只覆盖中间三路，已把这个问题写入记录，正式对照将重新采集。
 5. 用真实数据执行课程分析笔记本代码，生成每路白底参考、每批均值/中位数/方差/SD、箱线图和时间序列。
 
+6. 已在 Processing 4.5.7 跑通团队 DigitalTwin Sandbox，保存旧矩形赛道截图。同步新赛道后，通过独立采集副本完成一次 30 秒模型记录，共 3,000 个 10 ms 步。模型与控制器保持原样。
+
+## 仿真结果与小组下一步
+
+[仿真运行记录与原始数据](../simulation/README.md)；[组员成果核查与计划](../simulation/repository-review.md)。本次 FOLLOWING 26.95 s、SEARCHING 3.05 s，未进入 STOPPED；不等于真机任务成功率。组员已有负载电机数据，当前 DigitalTwin 仍是无死区的瞬时线性模型。需先统一最新赛道、起点、显示/采样坐标，再确定真机日志负责人及一个主要模型比较因素。
+
 ## 可以展示的结果
 
 | 串口编号 | 白底试次 1 / 2 / 3 中位数 (µs) | 选用的白底参考 (µs) |
@@ -42,6 +48,8 @@ My individual subsystem is the surface reflectance sensor array, within our grou
 I recorded three independent placements on white, with fifty snapshots per placement. I then used the course analysis notebook with my measured CSV data. The five operational white references are 974, 562, 558.5, 520 and 879 microseconds for array indices zero to four. I also compared variation within a placement with changes between placements. Sensor two showed a noticeable shift between placements.
 
 I collected three exploratory off-white trials, but subsequently identified that the target region may only have covered the middle three sensors. I have retained those records with the limitation documented. My next step is to repeat that comparison with a uniform surface under the whole array and to record the lighting, height and placement more carefully. These measurements will inform the sensor model, followed by an independent comparison between the real robot and the digital twin.
+
+I have also reproduced our team DigitalTwin in Processing 4 and recorded one thirty-second baseline run on the latest A3 map, with three thousand fixed-step records. The controller and physical models were unchanged. I will next agree comparable physical trials and evaluate one evidence-based model change.
 
 ## 展示时的文件顺序
 

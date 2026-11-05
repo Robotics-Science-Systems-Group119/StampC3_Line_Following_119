@@ -33,7 +33,7 @@ Bristol SEMTM0043/42 Robotics Science & Systems（CW2026，Paul O'Dowd）小组�
 └── ass1-reflectance-aliiiaowo/ Phase 1 反射传感器测量、代码与分析（Aliiiaowo）
 ```
 
-两个基线目录**当前与上游逐字节一致**。团队所有改动都从它们派生。
+两个目录是 Phase 2 团队基线。`DigitalTwin/data/` 已由本组加入新 A3 赛道（`7711a1c`），因此不能再称整个目录与课程上游逐字节一致。电机与传感器模型的实测参数接入仍待完成，后续模型修改应记录来源和版本。
 
 ---
 
@@ -122,6 +122,8 @@ Colab 存档（练习 02–07 的执行版 notebook + 输出图）：
 - [实验首页与五路白底参考](ass1-reflectance-aliiiaowo/README.md)
 - [监督会议汇报总结](ass1-reflectance-aliiiaowo/notes/supervision-summary.md)
 - [小组协作与仿真接入讨论清单](ass1-reflectance-aliiiaowo/notes/team-handoff.md)
+- [Processing 仿真基线、30 秒 CSV 与轨迹图](ass1-reflectance-aliiiaowo/simulation/README.md)
+- [组员已有成果与仿真后续计划](ass1-reflectance-aliiiaowo/simulation/repository-review.md)
 - [实测分析、箱线图和时间序列](ass1-reflectance-aliiiaowo/analysis/SurfaceSensors02-analysis.md)
 
 白底三次独立摆放，每次 50 个五路快照，白底参考（数组索引 0–4）为
@@ -130,4 +132,4 @@ Colab 存档（练习 02–07 的执行版 notebook + 输出图）：
 1,500 次独立试验。完整固件、六份原始 CSV、分析脚本和执行过的笔记本均在该目录。
 
 这些程序用于 Phase 1 静态传感器采集。小组循迹基线仍从上方团队目录运行。
-传感器参数接入数字孪生与动态循迹对照属于后续工作。
+已复现 Sandbox，并使用提交 `7711a1c` 的新赛道完成一次 30 秒、3,000 行仿真采集。模型参数接入与真机/仿真动态对照属于后续工作。
