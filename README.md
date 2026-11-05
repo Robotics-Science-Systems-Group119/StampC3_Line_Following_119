@@ -29,7 +29,8 @@ Bristol SEMTM0043/42 Robotics Science & Systems（CW2026，Paul O'Dowd）小组�
 ├── DigitalTwin/          ★ 团队基线：Processing 仿真
 ├── 课程参考/              课程站链接.md、写作要求-AI.md、printable_materials/（A3 地图）
 ├── docs/                 团队文档（含上游原始 README）
-└── ass1-motors-hbx/          Phase 1 个人归档（只读，别再改）
+├── ass1-motors-hbx/          Phase 1 个人归档（只读，别再改）
+└── ass1-reflectance-aliiiaowo/ Phase 1 反射传感器测量、代码与分析（Aliiiaowo）
 ```
 
 两个基线目录**当前与上游逐字节一致**。团队所有改动都从它们派生。
@@ -110,3 +111,23 @@ Colab 存档（练习 02–07 的执行版 notebook + 输出图）：
 > ⚠️ **`ass1-motors-hbx/DemonstrationTest/` 不能用于数字孪生。** 它是 Phase 1 的工作副本，
 > 塞了 7 个测量例程，且 `publishTelemetry(...)` 被来回开关过（抓串口 CSV 时要关，
 > 验证 WiFi 时临时开）。**做 Digital Twin 一律用 `StampC3_Template/`。**
+
+
+---
+
+## Phase 1 反射传感器：`ass1-reflectance-aliiiaowo/`
+
+作者 Aliiiaowo，2026-11-05 的实验进度归档，**尚未完成整个子系统或小组仿真验证**。
+
+- [实验首页与五路白底参考](ass1-reflectance-aliiiaowo/README.md)
+- [监督会议汇报总结](ass1-reflectance-aliiiaowo/notes/supervision-summary.md)
+- [小组协作与仿真接入讨论清单](ass1-reflectance-aliiiaowo/notes/team-handoff.md)
+- [实测分析、箱线图和时间序列](ass1-reflectance-aliiiaowo/analysis/SurfaceSensors02-analysis.md)
+
+白底三次独立摆放，每次 50 个五路快照，白底参考（数组索引 0–4）为
+**974、562、558.5、520、879 µs**。灰白底另有三次探索记录，目标表面可能仅覆盖
+中间三路，已保留条件限制，正式对照待重测。六批共 1,500 条读数，不等于
+1,500 次独立试验。完整固件、六份原始 CSV、分析脚本和执行过的笔记本均在该目录。
+
+这些程序用于 Phase 1 静态传感器采集。小组循迹基线仍从上方团队目录运行。
+传感器参数接入数字孪生与动态循迹对照属于后续工作。

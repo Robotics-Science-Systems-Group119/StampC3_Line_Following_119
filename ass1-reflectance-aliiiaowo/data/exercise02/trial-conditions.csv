@@ -1,0 +1,7 @@
+trial_num,test_name,coverage_status,snapshots,notes
+1,offsetTest_white,white_reference,50,Repositioned on white; measured height and lighting unavailable
+2,offsetTest_white,white_reference,50,Repositioned on white; measured height and lighting unavailable
+3,offsetTest_white,white_reference,50,Repositioned on white; measured height and lighting unavailable
+4,offsetTest_offwhite,uncertain_possible_middle_three_only,50,Student reported possible partial coverage after all six trials
+5,offsetTest_offwhite,uncertain_possible_middle_three_only,50,Student reported possible partial coverage after all six trials
+6,offsetTest_offwhite,uncertain_possible_middle_three_only,50,Student reported possible partial coverage after all six trials
