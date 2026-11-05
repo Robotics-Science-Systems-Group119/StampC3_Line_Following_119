@@ -117,7 +117,7 @@ Colab 存档（练习 02–07 的执行版 notebook + 输出图）：
 
 ## Phase 1 反射传感器：`ass1-reflectance-aliiiaowo/`
 
-作者 Aliiiaowo，2026-11-05 的实验进度归档，**尚未完成整个子系统或小组仿真验证**。
+作者 Aliiiaowo，2026-11-05 的实验进度归档，**已完成部分表面反射传感器实验及部分小组仿真工作**。
 
 - [实验首页与五路白底参考](ass1-reflectance-aliiiaowo/README.md)
 - [监督会议汇报总结](ass1-reflectance-aliiiaowo/notes/supervision-summary.md)
