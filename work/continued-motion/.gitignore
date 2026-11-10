@@ -1,0 +1,5 @@
+# Local firmware copy contains the real WiFi password; never commit it.
+DemonstrationTest/
+
+# Raw capture stays local; the analysis scripts and README can be committed.
+data/

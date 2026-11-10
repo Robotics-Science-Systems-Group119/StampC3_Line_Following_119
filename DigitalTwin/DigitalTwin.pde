@@ -16,6 +16,10 @@ Simulator simulator;
 
 /** @brief Configures Processing's initial drawing surface. */
 void settings() {
+  // Keep the 1 px = 1 mm surface map at its intended scale; Processing 4.5+
+  // otherwise selects pixelDensity(2) on high-density displays, which doubles
+  // the backing canvas and pushes parts of the map outside the window.
+  pixelDensity(1);
   size(WINDOW_WIDTH, WINDOW_HEIGHT);
 }
 
@@ -31,7 +35,8 @@ void setup() {
   //surface.setLocation(0, 0);
   surface.setTitle("CW2026 Digital Twin");
   simulator = new Simulator(this, SURFACE_OFFSET_X_MM, SURFACE_OFFSET_Y_MM);
-  
+  println("MotorsModel mode: " + MotorsModel_c.modelName());
+
 }
 
 /** @brief Advances the application state and renders one frame. */

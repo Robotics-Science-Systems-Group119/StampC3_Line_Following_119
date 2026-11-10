@@ -40,8 +40,13 @@ class Simulator {
   TimeSeriesGraph sensorGraph;
   TimeSeriesGraph encoderGraph;
 
-  boolean showTelemetry = false;
+  boolean showTelemetry = true;
   boolean trackRobot = false;
+  boolean showTrail = true;
+  /** @brief Maximum retained trail points; one point per 10 ms model step. */
+  final int maximumTrailPoints = 6000;
+  ArrayList<PVector> simulatedTrail = new ArrayList<PVector>();
+  ArrayList<PVector> ghostTrail = new ArrayList<PVector>();
   int simulatorMode = SANDBOX;
   boolean liveArmed = false;
   boolean liveRunning = false;
@@ -55,6 +60,8 @@ class Simulator {
   float zoom = 1.0;
   float viewCentreX = 0.0;
   float viewCentreY = 0.0;
+  /** @brief Initial leftward view shift in mm, to clear the telemetry panel. */
+  final float initialViewOffsetX = 50.0;
 
   int lastGraphSampleMs = 0;
   int lastSimulationUpdateMs = 0;
@@ -79,6 +86,11 @@ class Simulator {
     applet = appletIn;
     surfaceOffsetX = surfaceOffsetXIn;
     surfaceOffsetY = surfaceOffsetYIn;
+    // The world origin is the START on the left edge of the track, not the
+    // map centre. Centre the initial view on the surface image so the full
+    // track is visible without manual panning.
+    viewCentreX = surfaceOffsetXIn + initialViewOffsetX;
+    viewCentreY = surfaceOffsetYIn;
     ellipseMode(RADIUS);
     strokeJoin(ROUND);
     surfaceImage = loadSurfaceImage();
@@ -137,6 +149,7 @@ class Simulator {
       updateLiveClock();
       controller.update(robot);
       robot.updatePhysics(simulationUpdateIntervalMs);
+      recordSimulatedTrail();
       simulationAccumulatorMs -= simulationUpdateIntervalMs;
       steps++;
     }
@@ -148,6 +161,7 @@ class Simulator {
     long targetTcpTime = liveStartTcpMs + (robot.getMillis() - liveStartSimulationMs);
     while (tcpQueue.size() > 0 && tcpQueue.get(0).timestampMs <= targetTcpTime) {
       ghost = tcpQueue.remove(0);
+      recordGhostTrail();
     }
   }
 
@@ -163,6 +177,7 @@ class Simulator {
     translate(-viewCentreX, -viewCentreY);
     imageMode(CENTER);
     drawSurfaceViewportCache();
+    drawTrails();
     robot.draw();
     if (simulatorMode == LIVE_COMPARISON && ghost.timestampMs >= 0) drawGhost();
 
@@ -224,7 +239,65 @@ class Simulator {
       - surfaceImage.width / 2.0;
     float worldY = surfaceOffsetY + surfaceImage.height / 2.0
       - (surfaceCacheY + surfaceCacheHeight / 2.0);
-    image(surfaceViewportCache, worldX, worldY);
+    // World y points up, but image rows run down. Drawing the image directly
+    // in the y-flipped world puts row 0 at the lower world y, so the map is
+    // displayed upside down. Flip the crop about its centre; row 0 then lands
+    // at world +y, matching SurfaceSensorModel.sample().
+    pushMatrix();
+    translate(worldX, worldY);
+    scale(1, -1);
+    image(surfaceViewportCache, 0, 0);
+    popMatrix();
+  }
+
+  /** @brief Retains the simulated pose for the on-screen path. */
+  void recordSimulatedTrail() {
+    if (!showTrail) return;
+    RobotPose_c pose = robot.odometry.pose;
+    if (simulatedTrail.size() > 0) {
+      PVector last = simulatedTrail.get(simulatedTrail.size() - 1);
+      if (dist(last.x, last.y, pose.x, pose.y) < 0.05) return;
+    }
+    simulatedTrail.add(new PVector(pose.x, pose.y));
+    if (simulatedTrail.size() > maximumTrailPoints) simulatedTrail.remove(0);
+  }
+
+  /** @brief Retains the latest physical-robot pose for the live path. */
+  void recordGhostTrail() {
+    if (!showTrail || ghost.timestampMs < 0) return;
+    if (ghostTrail.size() > 0) {
+      PVector last = ghostTrail.get(ghostTrail.size() - 1);
+      if (dist(last.x, last.y, ghost.x, ghost.y) < 0.05) return;
+    }
+    ghostTrail.add(new PVector(ghost.x, ghost.y));
+    if (ghostTrail.size() > maximumTrailPoints) ghostTrail.remove(0);
+  }
+
+  /** @brief Clears both trails without changing the models. */
+  void clearTrails() {
+    simulatedTrail.clear();
+    ghostTrail.clear();
+  }
+
+  /** @brief Draws the simulated path (blue) and live path (orange). */
+  void drawTrails() {
+    if (!showTrail) return;
+    pushStyle();
+    noFill();
+    strokeWeight(3.0 / zoom);
+    if (simulatedTrail.size() > 1) {
+      stroke(0, 200, 255, 230);
+      beginShape();
+      for (PVector point : simulatedTrail) vertex(point.x, point.y);
+      endShape();
+    }
+    if (ghostTrail.size() > 1) {
+      stroke(255, 120, 0, 230);
+      beginShape();
+      for (PVector point : ghostTrail) vertex(point.x, point.y);
+      endShape();
+    }
+    popStyle();
   }
 
   void drawGhost() {
@@ -244,6 +317,8 @@ class Simulator {
   void handleKey(char pressedKey, int pressedKeyCode) {
     if (pressedKey == 'g' || pressedKey == 'G') showTelemetry = !showTelemetry;
     if (pressedKey == 't' || pressedKey == 'T') trackRobot = !trackRobot;
+    if (pressedKey == 'p' || pressedKey == 'P') showTrail = !showTrail;
+    if (pressedKey == 'c' || pressedKey == 'C') clearTrails();
     if ((pressedKey == 'm' || pressedKey == 'M') && !liveRunning) toggleMode();
     if (pressedKey == '+' || pressedKey == '=') zoom = min(maximumZoom, zoom * 1.2);
     if (pressedKey == '-') zoom = max(minimumZoom, zoom / 1.2);
@@ -287,8 +362,9 @@ class Simulator {
     text("Robot pose: " + nf(robot.odometry.pose.x, 0, 1) + ", "
       + nf(robot.odometry.pose.y, 0, 1) + ", " + nf(robot.odometry.pose.theta, 0, 2),
       margin, margin + lineHeight, contentWidth, lineHeight);
-    text("+/-: zoom   Arrows: pan   T: tracking "
-      + (trackRobot ? "on" : "off") + "   G: telemetry   M: mode",
+    text("+/- zoom   arrows pan   T track " + (trackRobot ? "on" : "off")
+      + "   G graphs   P path " + (showTrail ? "on" : "off")
+      + "   C clear   M mode",
       margin, margin + lineHeight * 2, contentWidth, lineHeight);
     text(tcpStatus, margin, margin + lineHeight * 3, contentWidth, lineHeight);
     text(liveStatus(), margin, margin + lineHeight * 4, contentWidth, lineHeight);
@@ -495,6 +571,8 @@ class Simulator {
       ghost = armedPose.copy();
       liveRunning = true;
       tcpQueue.clear();
+      clearTrails();
+      recordGhostTrail();
     }
     previousTcpSignal = sample.signal;
   }
@@ -502,6 +580,7 @@ class Simulator {
   /** @brief Clears buffered TCP state and disarms the live-comparison run. */
   void resetLiveSession() {
     tcpQueue.clear();
+    clearTrails();
     liveArmed = false;
     liveRunning = false;
     previousTcpSignal = 0;

@@ -28,12 +28,13 @@ Bristol SEMTM0043/42 Robotics Science & Systems（CW2026，Paul O'Dowd）小组�
 ├── StampC3_Template/     ★ 团队基线：真机固件（Arduino）
 ├── DigitalTwin/          ★ 团队基线：Processing 仿真
 ├── 课程参考/              课程站链接.md、写作要求-AI.md、printable_materials/（A3 地图）
-├── docs/                 团队文档（含上游原始 README）
+├── docs/                 团队文档（含上游原始 README、Phase 2 电机模型说明）
+├── work/                 Phase 2 实验记录（电机 A/B、continued-motion）
 ├── ass1-motors-hbx/          Phase 1 个人归档（只读，别再改）
 └── ass1-reflectance-aliiiaowo/ Phase 1 反射传感器测量、代码与分析（Aliiiaowo）
 ```
 
-两个目录是 Phase 2 团队基线。`DigitalTwin/data/` 已由本组加入新 A3 赛道（`7711a1c`），因此不能再称整个目录与课程上游逐字节一致。电机与传感器模型的实测参数接入仍待完成，后续模型修改应记录来源和版本。
+两个目录是 Phase 2 团队基线。`DigitalTwin/data/` 已由本组加入新 A3 赛道（`7711a1c`），因此不能再称整个目录与课程上游逐字节一致。电机模型已接入 `DigitalTwin/MotorsModel.pde`（四档，见 `docs/motor-model.md`）；传感器模型仍待接入，后续模型修改应记录来源和版本。
 
 ---
 
@@ -44,7 +45,7 @@ Bristol SEMTM0043/42 Robotics Science & Systems（CW2026，Paul O'Dowd）小组�
 1. 装 [Processing 4](https://processing.org/download/)（**不是** Arduino IDE，两个独立的软件）
 2. `File → Open` → `DigitalTwin/DigitalTwin.pde` → 点 ▶ Run
 3. 进来是 **Sandbox** 模式，仿真控制器自动开跑。看到 `not connected` 是正常的
-4. 按键：`g` 图表 / `t` 跟随视角 / `+` `-` 缩放 / 方向键平移
+4. 按键：`g` 图表（默认开）/ `p` 路径 / `c` 清路径 / `t` 跟随视角 / `+` `-` 缩放 / 方向键平移
 
 ### 真机（Arduino IDE）
 
@@ -133,3 +134,17 @@ Colab 存档（练习 02–07 的执行版 notebook + 输出图）：
 
 这些程序用于 Phase 1 静态传感器采集。小组循迹基线仍从上方团队目录运行。
 已复现 Sandbox，并使用提交 `7711a1c` 的新赛道完成一次 30 秒、3,000 行仿真采集。模型参数接入与真机/仿真动态对照属于后续工作。
+
+---
+
+## Phase 2 — 电机模型（FallingFrost）
+
+`DigitalTwin/MotorsModel.pde` 现在有四档：基线、只加死区、实测静态、**实测迟滞（默认）**。迟滞档区分「起转阈值 45/35/45/45」和「持续运动阈值 25/25/30/25」；30 秒新赛道 A/B 中，迟滞档把单轮零速步数从 **1412/418 降到 0/0**，横向 p95 从 **12.29 mm 降到 8.70 mm**，超过半线宽的时间从 **16.9% 降到 3.2%**（基线 3.6%），同时保持 4.18 圈的真实速度量级。
+
+- [模型说明、A/B 与 continued-motion 结果](docs/motor-model.md)
+- [30 秒 A/B 原始 CSV、脚本与 summary](work/motor-ab-hysteresis-2026-11-10/summary.md)
+- [continued-motion 实验协议与结果](work/continued-motion/summary.md)
+
+![一圈路径](docs/phase2-one-lap.png)
+
+显示相关：地图上下翻转已修（`Simulator.drawSurfaceViewportCache`）；初始视图对准图心并左移 50 mm；`pixelDensity(1)` 防止高密度屏把地图推出窗口；路径线青色=仿真、橙色=真机 ghost，`P` 开关、`C` 清空；telemetry 默认打开，`G` 隐藏。
