@@ -94,8 +94,13 @@ class Simulator {
     ellipseMode(RADIUS);
     strokeJoin(ROUND);
     surfaceImage = loadSurfaceImage();
-    robot = new Robot_c(16.0, 90.00, surfaceImage,
+    robot = new Robot_c(OdometryCalibration_c.WHEEL_RADIUS_MM,
+      OdometryCalibration_c.WHEEL_SEPARATION_MM, surfaceImage,
       surfaceOffsetX, surfaceOffsetY);
+    // Report which odometry geometry the twin is using
+    println("Odometry geometry: " + (OdometryCalibration_c.USE_CALIBRATED ? "calibrated" : "course default")
+      + ", r = " + OdometryCalibration_c.WHEEL_RADIUS_MM + " mm, B = "
+      + OdometryCalibration_c.WHEEL_SEPARATION_MM + " mm");
     controller = new Controller_c();
     controller.setSignal(1); // Sandbox starts immediately.
     lastSimulationUpdateMs = millis();
