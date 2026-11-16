@@ -1,0 +1,6 @@
+direction,source_file,saved_at,helper_status,odometry_deg,motion_time_s,reason
+CCW,rotation_trial001_+3.1416_20261116-154317.csv,20261116-154317,complete,166.67,7.48,robot touched during the turn (experimenter note: 碰到了)
+CCW,rotation_trial002_+3.1416_20261116-154525.csv,20261116-154525,complete,163.96,7.32,robot touched during the turn (experimenter note: 碰到了)
+CW,rotation_trial001_-3.1416_20261116-192427.csv,20261116-192427,timeout,-11.4,5.25,motion helper timed out; robot turned only about 11 deg
+CW,rotation_trial002_-3.1416_20261116-192455.csv,20261116-192455,complete,-170.11,7.32,marked excluded by experimenter; odometry centre shift about 32 mm (abnormal)
+CW,rotation_trial003_-3.1416_20261116-193320.csv,20261116-193320,complete,-169.38,5.82,no end-angle reading recorded

@@ -1,0 +1,12 @@
+saved_at,file,test_name,trial_num,commanded,helper_status,role,surface,r_left_used_mm,r_right_used_mm,b_used_mm,cpr,x_initial_mm,x_final_mm,dx_est_mm,dy_est_mm,dtheta_est_rad,d_actual_mm,r_new_mm,dtheta_actual_rad,b_new_mm,note
+20261115-213130,translation_trial001_+100_20261115-213130.csv,translation,1,100.0,complete,pilot,A3 test sheet on desk,16.0,16.0,90.0,358.3,0.0,97.92,97.92,5.81,0.0156,100.0,16.3399,,,左
+20261115-214224,translation_trial002_+100_20261115-214224.csv,translation,2,100.0,complete,pilot,A3 test sheet on desk,16.0,16.0,90.0,358.3,0.0,97.82,97.82,7.93,0.0156,99.0,16.193,,,偏左
+20261116-144358,translation_trial001_+100_20261116-144358.csv,translation,1,100.0,complete,pilot,A3 test sheet on desk,16.0,16.0,90.0,358.3,0.0,97.61,97.61,12.39,0.0125,97.5,15.982,,,偏左
+20261116-144804,translation_trial002_+100_20261116-144804.csv,translation,2,100.0,timeout,pilot,A3 test sheet on desk,16.0,16.0,90.0,358.3,0.0,0.0,0.0,0.0,0.0,0.0,,,,除
+20261116-144906,translation_trial003_+100_20261116-144906.csv,translation,3,100.0,timeout,pilot,A3 test sheet on desk,16.0,16.0,90.0,358.3,0.0,0.14,0.14,0.0,0.0031,,,,,排除
+20261116-145734,translation_trial004_+100_20261116-145734.csv,translation,4,100.0,timeout,pilot,A3 test sheet on desk,16.0,16.0,90.0,358.3,0.0,0.0,0.0,0.0,0.0,,,,,
+20261116-151924,translation_trial001_+100_20261116-151924.csv,translation,1,100.0,complete,pilot,A3 test sheet on desk,16.0,16.0,90.0,358.3,0.0,98.25,98.25,4.07,0.0031,103.0,16.7735,,,偏左
+20261116-152113,translation_trial002_+100_20261116-152113.csv,translation,2,100.0,complete,pilot,A3 test sheet on desk,16.0,16.0,90.0,358.3,0.0,98.6,98.6,1.94,-0.0156,99.0,16.0649,,,左
+20261116-152248,translation_trial003_+100_20261116-152248.csv,translation,3,100.0,complete,pilot,A3 test sheet on desk,16.0,16.0,90.0,358.3,0.0,98.26,98.26,0.06,-0.0094,100.0,16.2833,,,偏左
+20261116-152408,translation_trial004_+100_20261116-152408.csv,translation,4,100.0,complete,pilot,A3 test sheet on desk,16.0,16.0,90.0,358.3,0.0,98.44,98.44,2.18,0.0,100.0,16.2536,,,偏左
+20261116-152518,translation_trial005_+100_20261116-152518.csv,translation,5,100.0,complete,pilot,A3 test sheet on desk,16.0,16.0,90.0,358.3,0.0,97.01,97.01,-7.55,-0.0094,95.0,15.6685,,,偏右

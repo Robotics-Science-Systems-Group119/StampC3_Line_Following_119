@@ -1,0 +1,16 @@
+saved_at,file,test_name,trial_num,commanded,helper_status,role,surface,r_left_used_mm,r_right_used_mm,b_used_mm,cpr,x_initial_mm,x_final_mm,dx_est_mm,dy_est_mm,dtheta_est_rad,d_actual_mm,r_new_mm,dtheta_actual_rad,b_new_mm,front_end_deg,back_end_deg,note
+20261116-154317,rotation_trial001_+3.1416_20261116-154317.csv,rotation,1,3.1416,complete,calibration,A3 test sheet on desk,16.21,16.21,90.0,358.3,0.0,7.01,7.01,2.95,2.9089,,,,,,,碰到了
+20261116-154525,rotation_trial002_+3.1416_20261116-154525.csv,rotation,2,3.1416,complete,calibration,A3 test sheet on desk,16.21,16.21,90.0,358.3,0.0,7.57,7.57,1.7,2.8616,,,,,,,碰到了
+20261116-154602,rotation_trial003_+3.1416_20261116-154602.csv,rotation,3,3.1416,complete,calibration,A3 test sheet on desk,16.21,16.21,90.0,358.3,0.0,9.27,9.27,2.0,2.9816,,,3.02815,88.617,172.0,355.0,
+20261116-154801,rotation_trial004_+3.1416_20261116-154801.csv,rotation,4,3.1416,complete,calibration,A3 test sheet on desk,16.21,16.21,90.0,358.3,0.0,11.69,11.69,2.02,2.9689,,,3.05433,87.483,173.0,357.0,中心向右偏移
+20261116-160315,rotation_trial005_+3.1416_20261116-160315.csv,rotation,5,3.1416,complete,calibration,A3 test sheet on desk,16.21,16.21,90.0,358.3,0.0,12.67,12.67,2.26,2.9847,,,3.06305,87.698,176.0,355.0,
+20261116-160427,rotation_trial006_+3.1416_20261116-160427.csv,rotation,6,3.1416,complete,calibration,A3 test sheet on desk,16.21,16.21,90.0,358.3,0.0,11.07,11.07,2.82,2.9721,,,3.06305,87.328,174.0,357.0,中心右偏
+20261116-160547,rotation_trial007_+3.1416_20261116-160547.csv,rotation,7,3.1416,complete,calibration,A3 test sheet on desk,16.21,16.21,90.0,358.3,0.0,18.92,18.92,4.72,2.9753,,,3.11541,85.952,178.0,359.0,向右偏移
+20261116-192427,rotation_trial001_-3.1416_20261116-192427.csv,rotation,1,-3.1416,timeout,calibration,A3 test sheet on desk,16.21,16.21,90.0,358.3,0.0,-5.2,-5.2,0.79,-0.199,,,,,,,排除
+20261116-192455,rotation_trial002_-3.1416_20261116-192455.csv,rotation,2,-3.1416,complete,calibration,A3 test sheet on desk,16.21,16.21,90.0,358.3,0.0,25.21,25.21,-20.02,-2.9689,,,,,,,排除
+20261116-192545,rotation_trial003_-3.1416_20261116-192545.csv,rotation,3,-3.1416,complete,calibration,A3 test sheet on desk,16.21,16.21,90.0,358.3,0.0,4.41,4.41,-0.56,-2.9784,,,-3.21141,83.47,177.0,355.0,
+20261116-192953,rotation_trial001_-3.1416_20261116-192953.csv,rotation,1,-3.1416,complete,calibration,A3 test sheet on desk,16.21,16.21,90.0,358.3,0.0,-0.79,-0.79,2.01,-2.9595,,,-3.14159,84.783,178.0,2.0,右偏
+20261116-193127,rotation_trial002_-3.1416_20261116-193127.csv,rotation,2,-3.1416,complete,calibration,A3 test sheet on desk,16.21,16.21,90.0,358.3,0.0,-0.96,-0.96,2.3,-2.9974,,,-3.25504,82.876,169.0,358.0,
+20261116-193320,rotation_trial003_-3.1416_20261116-193320.csv,rotation,3,-3.1416,complete,calibration,A3 test sheet on desk,16.21,16.21,90.0,358.3,0.0,-8.5,-8.5,7.04,-2.9563,,,,,,,
+20261116-193341,rotation_trial004_-3.1416_20261116-193341.csv,rotation,4,-3.1416,complete,calibration,A3 test sheet on desk,16.21,16.21,90.0,358.3,0.0,-6.65,-6.65,4.24,-2.9847,,,-3.13287,85.744,176.0,5.0,向左偏
+20261116-193452,rotation_trial005_-3.1416_20261116-193452.csv,rotation,5,-3.1416,complete,calibration,A3 test sheet on desk,16.21,16.21,90.0,358.3,0.0,-5.3,-5.3,3.1,-2.9847,,,-3.11541,86.224,177.0,6.0,向左偏
