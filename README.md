@@ -28,13 +28,14 @@ Bristol SEMTM0043/42 Robotics Science & Systems（CW2026，Paul O'Dowd）小组�
 ├── StampC3_Template/     ★ 团队基线：真机固件（Arduino）
 ├── DigitalTwin/          ★ 团队基线：Processing 仿真
 ├── 课程参考/              课程站链接.md、写作要求-AI.md、printable_materials/（A3 地图）
-├── docs/                 团队文档（含上游原始 README、Phase 2 电机模型说明）
+├── docs/                 团队文档（含上游原始 README、Phase 2 电机模型和里程计参数说明）
 ├── work/                 Phase 2 实验记录（电机 A/B、continued-motion）
 ├── ass1-motors-hbx/          Phase 1 个人归档（只读，别再改）
-└── ass1-reflectance-aliiiaowo/ Phase 1 反射传感器测量、代码与分析（Aliiiaowo）
+├── ass1-reflectance-aliiiaowo/ Phase 1 反射传感器测量、代码与分析（Aliiiaowo）
+└── ass1-odometry-czh/        Phase 1 里程计标定：代码、原始数据与结论（ZiHengCheng777）
 ```
 
-两个目录是 Phase 2 团队基线。`DigitalTwin/data/` 已由本组加入新 A3 赛道（`7711a1c`），因此不能再称整个目录与课程上游逐字节一致。电机模型已接入 `DigitalTwin/MotorsModel.pde`（四档，见 `docs/motor-model.md`）；传感器模型仍待接入，后续模型修改应记录来源和版本。
+两个目录是 Phase 2 团队基线。`DigitalTwin/data/` 已由本组加入新 A3 赛道（`7711a1c`），因此不能再称整个目录与课程上游逐字节一致。电机模型已接入 `DigitalTwin/MotorsModel.pde`（四档，见 `docs/motor-model.md`）；里程计几何参数（r = 16.21 mm、B = 86.0 mm）已接入真机 `StampC3_Template/Controller.cpp` 和仿真 `DigitalTwin/OdometryCalibration.pde`（标定 / 课程默认两档，见 `docs/odometry-model.md`）；传感器模型仍待接入，后续模型修改应记录来源和版本。
 
 ---
 
@@ -137,6 +138,14 @@ Colab 存档（练习 02–07 的执行版 notebook + 输出图）：
 
 ---
 
+## Phase 1 里程计：`ass1-odometry-czh/`
+
+作者 ZiHengCheng777（程子恒），2026-11-15 至 11-16 的里程计标定归档。主入口 → [`ass1-odometry-czh/README.md`](ass1-odometry-czh/README.md)
+
+直线 100 mm 5 次有效，有效轮子半径 **r = 16.21 mm**（课程默认 16.0）；原地转 180° 逆时针、顺时针各 5 次有效，有效轮距 **B = 86.0 mm**（课程默认 90.0，95% 置信区间 84.7–87.4）。用课程默认值时，里程计算出的转角比实际少约 4–7%。两个方向的 B 不一样（逆时针 87.4、顺时针 84.6），原因待查；留出检验（±90° 各一次）待补。测试固件、采集脚本、原始 CSV 和有效/剔除表都在该目录。
+
+---
+
 ## Phase 2 — 电机模型（FallingFrost）
 
 `DigitalTwin/MotorsModel.pde` 现在有四档：基线、只加死区、实测静态、**实测迟滞（默认）**。迟滞档区分「起转阈值 45/35/45/45」和「持续运动阈值 25/25/30/25」；30 秒新赛道 A/B 中，迟滞档把单轮零速步数从 **1412/418 降到 0/0**，横向 p95 从 **12.29 mm 降到 8.70 mm**，超过半线宽的时间从 **16.9% 降到 3.2%**（基线 3.6%），同时保持 4.18 圈的真实速度量级。
@@ -148,3 +157,20 @@ Colab 存档（练习 02–07 的执行版 notebook + 输出图）：
 ![一圈路径](docs/phase2-one-lap.png)
 
 显示相关：地图上下翻转已修（`Simulator.drawSurfaceViewportCache`）；初始视图对准图心并左移 50 mm；`pixelDensity(1)` 防止高密度屏把地图推出窗口；路径线青色=仿真、橙色=真机 ghost，`P` 开关、`C` 清空；telemetry 默认打开，`G` 隐藏。
+
+---
+
+## Phase 2 — 里程计参数（ZiHengCheng777）
+
+真机和仿真都改用 Phase 1 标定的几何参数，两边各有一个开关，可以切回课程默认值（16.0 / 90.0 mm）：
+
+| 位置 | 开关 | 默认 |
+|---|---|---|
+| 真机 `StampC3_Template/Controller.cpp` | `USE_CALIBRATED_ODOMETRY` | `true`（r = 16.21、B = 86.0） |
+| 仿真 `DigitalTwin/OdometryCalibration.pde` | `OdometryCalibration_c.USE_CALIBRATED` | `true` |
+
+- 真机：循迹不用里程计，小车怎么跑不变；变的是发给数字孪生和串口的位姿（x、y、θ）。
+- 仿真：`Simulator.pde` 用这组 r、B 创建机器人；`MotorsModel.pde` 的 `MM_PER_COUNT` 改为跟随同一个 r（0.280578 → 0.284260 mm/count），仿真编码器计数仍等于实测计数。同样的轮子运动，仿真小车多转约 5–6%。启动日志会打印 `Odometry geometry: calibrated, r = 16.21 mm, B = 86.0 mm`。
+- 11 月 10 日的电机 A/B 是用课程默认几何跑的，要复现就把仿真开关设成 `false`。真机和仿真对比时，两边开关要一致。
+
+参数依据、局限和建议的检验见 [`docs/odometry-model.md`](docs/odometry-model.md)。
