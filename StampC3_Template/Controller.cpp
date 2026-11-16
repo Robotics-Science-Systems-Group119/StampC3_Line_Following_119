@@ -9,10 +9,22 @@ constexpr float Controller_c::LINE_FOLLOW_GAIN;
 constexpr float Controller_c::RECOVERY_LEFT_PWM;
 constexpr float Controller_c::RECOVERY_RIGHT_PWM;
 
+// true = calibrated odometry geometry, false = course defaults (16.0 / 90.0 mm)
+static const bool USE_CALIBRATED_ODOMETRY = true;
+// Calibrated wheel radius and wheel separation in mm (docs/odometry-model.md)
+static const float CALIBRATED_WHEEL_RADIUS_MM = 16.21f;
+static const float CALIBRATED_WHEEL_SEPARATION_MM = 86.0f;
+
 Controller_c::Controller_c()
   : update_timer(UPDATE_INTERVAL_MS),
     telemetry_timer(TELEMETRY_INTERVAL_MS) {
   reset();
+  // Replace the nominal odometry geometry with the calibrated values
+  if (USE_CALIBRATED_ODOMETRY) {
+    odometry.setLeftWheelRadiusMm(CALIBRATED_WHEEL_RADIUS_MM);
+    odometry.setRightWheelRadiusMm(CALIBRATED_WHEEL_RADIUS_MM);
+    odometry.wheelSeparationMm = CALIBRATED_WHEEL_SEPARATION_MM;
+  }
 }
 
 void Controller_c::reset() {
