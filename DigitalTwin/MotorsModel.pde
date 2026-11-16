@@ -56,15 +56,17 @@ static class MotorsModel_c {
  * @brief One motor: baseline linear map, deadband, measured static map, or
  * measured map with start/continue hysteresis.
  * @details Reverse rows are fitted on |PWM|, so the measured table stores
- * negative speeds for reverse. One encoder count is 0.280578 mm
- * (32 mm wheel, 358.3 counts/rev).
+ * negative speeds for reverse. One encoder count is
+ * OdometryCalibration_c.MM_PER_COUNT: 0.284260 mm with the calibrated
+ * 16.21 mm wheel radius, 0.280578 mm with the course default 16.0 mm
+ * (358.3 counts/rev; see docs/odometry-model.md).
  */
 static class MotorModel_c {
   int wheel;                 // 0 = left, 1 = right
   float pwm = 0;
   float speedMmPerMs = 0;
 
-  static final float MM_PER_COUNT = 0.280578;
+  static final float MM_PER_COUNT = OdometryCalibration_c.MM_PER_COUNT;
 
   // Start thresholds from exercise 3-G (loaded, sustained motion, n = 5).
   // [wheel][0 = forward, 1 = reverse]. At exactly the threshold the wheel
