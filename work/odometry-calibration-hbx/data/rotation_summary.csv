@@ -1,0 +1,13 @@
+saved_at,file,test_name,trial_num,commanded,helper_status,role,surface,r_left_used_mm,r_right_used_mm,b_used_mm,cpr,x_initial_mm,x_final_mm,dx_est_mm,dy_est_mm,dtheta_est_rad,d_actual_mm,r_new_mm,dtheta_actual_rad,b_new_mm,front_end_deg,back_end_deg,note
+20261117-005209,rotation_trial003_+3.1416_20261117-005209.csv,rotation,3,3.1416,complete,calibration,A3 test sheet on desk,15.6,15.6,84.5,358.3,0.0,-2.97,-2.97,-2.7,3.2051,,,3.32485,81.457,193.0,8.0,
+20261117-005409,rotation_trial004_+3.1416_20261117-005409.csv,rotation,4,3.1416,complete,calibration,A3 test sheet on desk,15.6,15.6,84.5,358.3,0.0,-2.57,-2.57,-3.08,3.1953,,,3.32485,81.207,193.0,8.0,
+20261117-005451,rotation_trial005_+3.1416_20261117-005451.csv,rotation,5,3.1416,complete,calibration,A3 test sheet on desk,15.6,15.6,84.5,358.3,0.0,-2.97,-2.97,-2.9,3.1727,,,3.26377,82.142,189.0,5.0,向180度左右方向少量打滑，上一组也是
+20261117-005621,rotation_trial006_+3.1416_20261117-005621.csv,rotation,6,3.1416,complete,calibration,A3 test sheet on desk,15.6,15.6,84.5,358.3,0.0,-5.5,-5.5,-2.77,3.2051,,,3.3074,81.886,191.0,8.0,
+20261117-005656,rotation_trial007_+3.1416_20261117-005656.csv,rotation,7,3.1416,complete,calibration,A3 test sheet on desk,15.6,15.6,84.5,358.3,0.0,-3.88,-3.88,-3.31,3.2083,,,3.31613,81.752,195.0,5.0,
+20261117-005726,rotation_trial008_+3.1416_20261117-005726.csv,rotation,8,3.1416,complete,calibration,A3 test sheet on desk,15.6,15.6,84.5,358.3,0.0,-5.28,-5.28,-3.16,3.1986,,,3.31613,81.505,193.0,7.0,
+20261117-005757,rotation_trial009_+3.1416_20261117-005757.csv,rotation,9,3.1416,complete,calibration,A3 test sheet on desk,15.6,15.6,84.5,358.3,0.0,-3.97,-3.97,-3.17,3.2018,,,3.32485,81.373,194.0,7.0,1-9轮均向最终停止的方向少量前进打滑
+20261117-010227,rotation_trial001_-3.1416_20261117-010227.csv,rotation,1,-3.1416,complete,calibration,A3 test sheet on desk,15.6,15.6,84.5,358.3,0.0,2.19,2.19,-1.29,-3.1889,,,-3.3074,81.472,171.0,350.0,
+20261117-010350,rotation_trial002_-3.1416_20261117-010350.csv,rotation,2,-3.1416,complete,calibration,A3 test sheet on desk,15.6,15.6,84.5,358.3,0.0,0.18,0.18,-1.21,-3.1986,,,-3.34231,80.867,170.0,347.0,
+20261117-010434,rotation_trial003_-3.1416_20261117-010434.csv,rotation,3,-3.1416,complete,calibration,A3 test sheet on desk,15.6,15.6,84.5,358.3,0.0,2.3,2.3,-1.19,-3.1921,,,-3.31613,81.34,171.0,349.0,
+20261117-010521,rotation_trial004_-3.1416_20261117-010521.csv,rotation,4,-3.1416,complete,calibration,A3 test sheet on desk,15.6,15.6,84.5,358.3,0.0,0.22,0.22,-1.16,-3.1889,,,-3.31613,81.258,170.0,350.0,
+20261117-010549,rotation_trial005_-3.1416_20261117-010549.csv,rotation,5,-3.1416,complete,calibration,A3 test sheet on desk,15.6,15.6,84.5,358.3,0.0,-1.73,-1.73,-1.26,-3.1986,,,-3.31613,81.505,170.0,350.0,

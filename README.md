@@ -29,7 +29,7 @@ Bristol SEMTM0043/42 Robotics Science & Systems（CW2026，Paul O'Dowd）小组�
 ├── DigitalTwin/          ★ 团队基线：Processing 仿真
 ├── 课程参考/              课程站链接.md、写作要求-AI.md、printable_materials/（A3 地图）
 ├── docs/                 团队文档（含上游原始 README、Phase 2 电机模型和里程计参数说明）
-├── work/                 Phase 2 实验记录（电机 A/B、continued-motion）
+├── work/                 Phase 2 实验记录（电机 A/B、continued-motion、里程计旋转/直线标定）
 ├── ass1-motors-hbx/          Phase 1 个人归档（只读，别再改）
 ├── ass1-reflectance-aliiiaowo/ Phase 1 反射传感器测量、代码与分析（Aliiiaowo）
 └── ass1-odometry-czh/        Phase 1 里程计标定：代码、原始数据与结论（ZiHengCheng777）
@@ -160,17 +160,18 @@ Colab 存档（练习 02–07 的执行版 notebook + 输出图）：
 
 ---
 
-## Phase 2 — 里程计参数（ZiHengCheng777）
+## Phase 2 — 里程计参数（当前默认：FallingFrost 的车）
 
-真机和仿真都改用 Phase 1 标定的几何参数，两边各有一个开关，可以切回课程默认值（16.0 / 90.0 mm）：
+真机和仿真都改用实测几何参数，两边各有一个开关，可以切回课程默认值（16.0 / 90.0 mm）：
 
 | 位置 | 开关 | 默认 |
 |---|---|---|
-| 真机 `StampC3_Template/Controller.cpp` | `USE_CALIBRATED_ODOMETRY` | `true`（r = 16.21、B = 86.0） |
+| 真机 `StampC3_Template/Controller.cpp` | `USE_CALIBRATED_ODOMETRY` | `true`（r = 16.23、B = 84.8） |
 | 仿真 `DigitalTwin/OdometryCalibration.pde` | `OdometryCalibration_c.USE_CALIBRATED` | `true` |
 
+- 2026-11-17 起默认切到 **FallingFrost 的车**：r = 16.23 mm、B = 84.8 mm（9 次直线 + 12 次旋转；数据在 `work/odometry-calibration-hbx/`）。ZiHeng 的 16.21 / 86.0 作为 v1 保留在 `docs/odometry-model.md`。
 - 真机：循迹不用里程计，小车怎么跑不变；变的是发给数字孪生和串口的位姿（x、y、θ）。
-- 仿真：`Simulator.pde` 用这组 r、B 创建机器人；`MotorsModel.pde` 的 `MM_PER_COUNT` 改为跟随同一个 r（0.280578 → 0.284260 mm/count），仿真编码器计数仍等于实测计数。同样的轮子运动，仿真小车多转约 5–6%。启动日志会打印 `Odometry geometry: calibrated, r = 16.21 mm, B = 86.0 mm`。
+- 仿真：`Simulator.pde` 用这组 r、B 创建机器人；`MotorsModel.pde` 的 `MM_PER_COUNT` 跟随同一个 r（0.280578 → 0.28461 mm/count），仿真编码器计数仍等于实测计数。同样的轮子运动，仿真小车相对课程默认多转约 7.6%。启动日志会打印 `Odometry geometry: calibrated, r = 16.23 mm, B = 84.8 mm`。
 - 11 月 10 日的电机 A/B 是用课程默认几何跑的，要复现就把仿真开关设成 `false`。真机和仿真对比时，两边开关要一致。
 
 参数依据、局限和建议的检验见 [`docs/odometry-model.md`](docs/odometry-model.md)。

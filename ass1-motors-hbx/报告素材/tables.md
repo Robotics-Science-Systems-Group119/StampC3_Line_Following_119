@@ -1,5 +1,9 @@
 # 报告用表（由 工具\make_report_figures.py 生成）
 
+> **2026-11-17 单位备注**：下表以 counts/s 为主；当时 mm/s 换算用 `1 count = 0.280578 mm`
+> （r = 16.0 mm）。Phase 2 标定得到的有效半径是 **r = 16.23 mm**，所以任何 mm/s 数值乘
+> **1.0144（+1.44%）**。counts/s、PWM、s、cps² 都不受影响；结论不需要改。
+
 ## Table 1 — Unloaded vs loaded, left wheel forward
 
 | Quantity | Unloaded | Loaded | Change |

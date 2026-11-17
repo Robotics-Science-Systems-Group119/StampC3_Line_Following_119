@@ -1,25 +1,30 @@
 # Phase 2 — odometry geometry
 
 The robot firmware (`StampC3_Template/`) and the Digital Twin (`DigitalTwin/`)
-now use the effective wheel radius and wheel separation measured in Phase 1
-(`ass1-odometry-czh/`) instead of the course's nominal 16.0 mm / 90.0 mm. Both
-sides keep a switch back to the course defaults.
+now use the effective wheel radius and wheel separation measured on the team's
+current robot (FallingFrost's car) instead of the course's nominal 16.0 mm /
+90.0 mm. Both sides keep a switch back to the course defaults.
 
-Version 1, 2026-11-16 (ZiHengCheng777).
+Version 2, 2026-11-17 (FallingFrost). Version 1 (ZiHengCheng777, 2026-11-16) is
+retained below as an equally valid calibration for the previous car. The default
+follows the car selected for the Phase 2 experiments; it is not a judgement that
+one robot's calibration is better than the other.
 
 ## Values
 
-| Parameter | Course default | Calibrated (now default) | Source |
-|---|---:|---:|---|
-| Wheel radius r | 16.0 mm | **16.21 mm** | 5 straight 100 mm trials, 2026-11-16 |
-| Wheel separation B | 90.0 mm | **86.0 mm** | 10 in-place 180° turns (5 anticlockwise + 5 clockwise) with r = 16.21, 2026-11-16 |
-| Encoder counts per revolution | 358.3 | 358.3 | not recalibrated |
-| Travel per encoder count | 0.280578 mm | 0.284260 mm | 2πr / 358.3 |
+| Parameter | Course default | Current default (FallingFrost) | Previous (ZiHeng) |
+|---|---:|---:|---:|
+| Wheel radius r | 16.0 mm | **16.23 mm** | 16.21 mm |
+| Wheel separation B | 90.0 mm | **84.8 mm** | 86.0 mm |
+| Encoder counts per revolution | 358.3 | 358.3 | 358.3 |
+| Travel per encoder count | 0.280578 mm | 0.28461 mm | 0.284260 mm |
+| Source | course | 9 straight 100 mm + 12 in-place 180° turns, 2026-11-17 | 5 straight + 10 turns, 2026-11-16 |
 
 Conditions: A3 test sheet on a desk, motion helpers `startMoveDistance(100)` and
-`startRotateAngle(±π)` (fixed PWM), odometry reset before every trial. Raw data,
-exclusions and the capture script are in
-[`ass1-odometry-czh/`](../ass1-odometry-czh/README.md).
+`startRotateAngle(±π)` (fixed PWM), odometry reset before every trial.
+FallingFrost's raw data is in
+[`work/odometry-calibration-hbx/`](../work/odometry-calibration-hbx/README.md);
+ZiHeng's is in [`ass1-odometry-czh/`](../ass1-odometry-czh/README.md).
 
 ## Switches
 
@@ -33,8 +38,8 @@ comparing the robot with the twin.
 
 ## What changed
 
-**Robot.** `Controller_c::Controller_c()` sets both wheel radii to 16.21 mm and
-`wheelSeparationMm` to 86.0 mm. `runLineFollower()` uses only the surface
+**Robot.** `Controller_c::Controller_c()` sets both wheel radii to 16.23 mm and
+`wheelSeparationMm` to 84.8 mm. `runLineFollower()` uses only the surface
 sensors, so the robot drives exactly as before; what changes is the pose it
 reports (`x, y, theta` in the telemetry line sent over WiFi to the twin's live
 mode and printed to Serial).
@@ -43,7 +48,7 @@ mode and printed to Serial).
 
 - `Simulator.pde` builds `Robot_c` with `OdometryCalibration_c.WHEEL_RADIUS_MM`
   and `WHEEL_SEPARATION_MM` (was `16.0, 90.00`) and prints the active geometry
-  at startup: `Odometry geometry: calibrated, r = 16.21 mm, B = 86.0 mm`.
+  at startup: `Odometry geometry: calibrated, r = 16.23 mm, B = 84.8 mm`.
 - `MotorsModel.pde`: `MotorModel_c.MM_PER_COUNT` now follows
   `OdometryCalibration_c.MM_PER_COUNT` (was the constant 0.280578). The measured
   motor map is in counts per second, so the simulated encoder counts stay equal
@@ -51,16 +56,35 @@ mode and printed to Serial).
   calibrated radius.
 
 Effect in the twin: in the two measured motor branches the simulated robot now
-turns 6.0% more for the same wheel-count difference (r/B from 0.1778 to 0.1885)
-and each count moves a wheel 1.3% further. In the baseline and deadband
-branches (PWM mapped straight to mm/ms) it turns 4.7% more for the same wheel
-travel (1/B).
+turns 7.6% more for the same wheel-count difference (r/B from 0.1778 to 0.1914)
+and each count moves a wheel 1.4% further (0.28461 against 0.280578 mm). In the
+baseline and deadband branches (PWM mapped straight to mm/ms) it turns 6.1% more
+for the same wheel travel (1/B). Version 1 used 16.21 / 86.0 mm and gave 6.0%
+and 4.7% respectively.
 
-**Earlier results.** Everything run before these commits, including the
+**Earlier results.** Everything run before 2026-11-16, including the
 2026-11-10 motor A/B in `work/motor-ab-hysteresis-2026-11-10/`, used
 16.0 / 90.0. Set `OdometryCalibration_c.USE_CALIBRATED = false` to reproduce them.
+Version 1 (16.21 / 86.0 mm) was measured for ZiHeng's car and is retained below
+for reference; the switch selects course defaults versus the current default,
+so reproducing v1 requires editing the constants back.
 
-## Calibration summary
+## Calibration summary — Version 2 (FallingFrost's car)
+
+- **r**: 9 straight 100 mm trials, mean **16.233 mm** (SD 0.144, 95% CI
+  16.123–16.344). Mean odometry estimate 102.72 mm against 106.89 mm measured.
+  The geometric caliper value (15.6 mm) was 4% low.
+- **B**: 12 in-place 180° turns (7 anticlockwise, 5 clockwise) with r_used =
+  15.6 mm and B_used = 84.5 mm. B_new = **81.480 mm** (SD 0.332, 95% CI
+  81.270–81.691). Anticlockwise 81.617 mm (n = 7); clockwise 81.288 mm (n = 5);
+  difference 0.329 mm. The clockwise set was reported as essentially slip-free.
+- The rotation fixes the ratio r/B = 15.6 / 81.480 = **0.19145**. Combining it
+  with the straight-line r gives B_eff = 16.233 / 0.19145 = **84.79 mm**.
+- The geometric tape value (B = 84.5 mm) was close; the caliper r was the
+  outlier. The values used in the code are r = 16.23 mm and B = 84.8 mm.
+- Raw data and scripts: `work/odometry-calibration-hbx/`.
+
+## Calibration summary — Version 1 (ZiHeng's car)
 
 - **r**: mean of 5 trials 16.21 mm (SD 0.40, 95% CI 15.71–16.71). The interval
   includes 16.0, so the radius change on its own is not significant. The
@@ -76,14 +100,22 @@ travel (1/B).
 
 ## Known limitations
 
-- The two turn directions disagree (Welch t-test p ≈ 0.009). Possible causes: a
+- Version 2 values are for FallingFrost's car; do not mix them with Version 1's
+  (ZiHeng's car). Both used the same protocol.
+- The Version 2 rotation trials were commanded at 180° but the helper geometry
+  was set to the geometric 15.6 / 84.5 mm, so the actual turn was about 190°.
+  The calibration uses the measured angle, not the command angle.
+- The Version 2 B is a pooled value; left/right asymmetry was not resolved.
+- The Version 2 r is an effective rolling radius under the trial load; a change
+  of tyre, surface or load would require rechecking it.
+- Version 1: the two turn directions disagree (Welch t-test p ≈ 0.009). Possible causes: a
   left/right asymmetry of the robot, or a constant reading offset of about 3° in
   the hand measurement. The pooled value cancels a constant offset; a single B
   leaves about ±1.6% error per direction.
 - Anticlockwise and clockwise turns were measured in different sessions
   (afternoon and evening), so direction and session are confounded.
 - B comes from in-place turns with the motion helper. Line following turns
-  while moving; whether 86.0 mm holds there has not been tested yet.
+  while moving; whether the in-place value holds there has not been tested yet.
 - The held-back check (one +90° and one −90° turn) is still to be done.
 
 ## Suggested check
@@ -97,4 +129,5 @@ close to 6.28.
 
 | Date | Change |
 |---|---|
+| 2026-11-17 | v2: switched the default to FallingFrost's car (r = 16.23 mm, B = 84.8 mm); v1 values retained for reference |
 | 2026-11-16 | v1: calibrated r = 16.21 mm and B = 86.0 mm added to robot and twin, with switches (default: calibrated) |

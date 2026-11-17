@@ -1,0 +1,5 @@
+# Local firmware copy contains the real WiFi password; never commit it.
+OdometryTests/
+
+# Aborted first attempts: keep locally for provenance, not part of the clean set.
+data_aborted_*/

@@ -92,6 +92,14 @@ WiFi password), the capture, the analysis and the results. Raw data:
 
 ## Caveats
 
+- The Phase 2 firmware calls `robot.initialise("119")` so the real robot's
+  per-student middleware matches the measurements used here. Calling
+  `robot.initialise()` without a name gives the bare course baseline, which is a
+  different plant; do not compare that configuration with this model.
+- The default odometry geometry changed on 2026-11-17 to FallingFrost's car
+  (16.23 / 84.8 mm). The archived 30 s A/B numbers in this folder used the course
+  16.0 / 90.0 mm; set `OdometryCalibration_c.USE_CALIBRATED = false` to reproduce
+  them. See `docs/odometry-model.md`.
 - The 25-35 table rows are single-wheel, desk, continued-motion data; 40-200 are
   the double-wheel 4-G sweep. They agree within a few percent at 40 but are not
   the same load case.

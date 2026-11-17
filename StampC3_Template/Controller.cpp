@@ -11,9 +11,10 @@ constexpr float Controller_c::RECOVERY_RIGHT_PWM;
 
 // true = calibrated odometry geometry, false = course defaults (16.0 / 90.0 mm)
 static const bool USE_CALIBRATED_ODOMETRY = true;
-// Calibrated wheel radius and wheel separation in mm (docs/odometry-model.md)
-static const float CALIBRATED_WHEEL_RADIUS_MM = 16.21f;
-static const float CALIBRATED_WHEEL_SEPARATION_MM = 86.0f;
+// Calibrated geometry for FallingFrost's car (2026-11-17; docs/odometry-model.md).
+// Previous team calibration (ass1-odometry-czh, ZiHeng's car): 16.21 / 86.0 mm.
+static const float CALIBRATED_WHEEL_RADIUS_MM = 16.23f;
+static const float CALIBRATED_WHEEL_SEPARATION_MM = 84.8f;
 
 Controller_c::Controller_c()
   : update_timer(UPDATE_INTERVAL_MS),

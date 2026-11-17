@@ -1,0 +1,11 @@
+saved_at,file,test_name,trial_num,commanded,helper_status,role,surface,r_left_used_mm,r_right_used_mm,b_used_mm,cpr,x_initial_mm,x_final_mm,dx_est_mm,dy_est_mm,dtheta_est_rad,d_actual_mm,r_new_mm,dtheta_actual_rad,b_new_mm,note
+20261117-012300,translation_trial001_+100_20261117-012300.csv,translation,1,100.0,complete,calibration,A3 test sheet on desk,15.6,15.6,84.5,358.3,0.0,102.84,102.84,-1.54,0.0,107.0,16.231,,,
+20261117-012341,translation_trial002_+100_20261117-012341.csv,translation,2,100.0,complete,calibration,A3 test sheet on desk,15.6,15.6,84.5,358.3,0.0,102.55,102.55,-2.45,0.0,108.5,16.5051,,,
+20261117-012435,translation_trial003_+100_20261117-012435.csv,translation,3,100.0,complete,calibration,A3 test sheet on desk,15.6,15.6,84.5,358.3,0.0,95.71,95.71,-24.47,0.0065,,,,,
+20261117-012449,translation_trial004_+100_20261117-012449.csv,translation,4,100.0,complete,calibration,A3 test sheet on desk,15.6,15.6,84.5,358.3,0.0,102.54,102.54,-2.67,-0.0129,107.0,16.2785,,,
+20261117-012506,translation_trial005_+100_20261117-012506.csv,translation,5,100.0,complete,calibration,A3 test sheet on desk,15.6,15.6,84.5,358.3,0.0,102.84,102.84,-2.01,0.0,106.5,16.1552,,,
+20261117-012519,translation_trial006_+100_20261117-012519.csv,translation,6,100.0,complete,calibration,A3 test sheet on desk,15.6,15.6,84.5,358.3,0.0,102.42,102.42,-2.13,-0.0097,106.0,16.1453,,,
+20261117-012546,translation_trial007_+100_20261117-012546.csv,translation,7,100.0,complete,calibration,A3 test sheet on desk,15.6,15.6,84.5,358.3,0.0,102.44,102.44,-0.49,0.0032,106.0,16.1421,,,
+20261117-012601,translation_trial008_+100_20261117-012601.csv,translation,8,100.0,complete,calibration,A3 test sheet on desk,15.6,15.6,84.5,358.3,0.0,102.89,102.89,-4.51,0.0032,108.0,16.3748,,,
+20261117-012617,translation_trial009_+100_20261117-012617.csv,translation,9,100.0,complete,calibration,A3 test sheet on desk,15.6,15.6,84.5,358.3,0.0,103.25,103.25,-1.63,-0.0227,106.0,16.0155,,,
+20261117-012628,translation_trial010_+100_20261117-012628.csv,translation,10,100.0,complete,calibration,A3 test sheet on desk,15.6,15.6,84.5,358.3,0.0,102.71,102.71,-1.55,0.0162,107.0,16.2516,,,

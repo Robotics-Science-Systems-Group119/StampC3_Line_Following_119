@@ -24,8 +24,11 @@ void setup() {
   Serial.begin(115200);
   server.begin();
 
-  robot.initialise();
-//  robot.initialise("team name");
+  // Phase 2 uses the team middleware configuration. The measured motor model
+  // in DigitalTwin/MotorsModel.pde was collected with the same team name, so
+  // the real robot and the twin must use the same middleware plant.
+  robot.initialise("119");
+//  robot.initialise();  // course baseline without middleware
 
 
   // Robot_c starts the shared I2C bus before RobotIMU_c uses it. IMU readings
