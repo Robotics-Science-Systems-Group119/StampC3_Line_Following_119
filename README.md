@@ -5,6 +5,8 @@ Bristol SEMTM0043/42 Robotics Science & Systems（CW2026，Paul O'Dowd）小组�
 
 > **截止：2026-12-03（周四）13:00** —— Assessment 1 和 2 同一个截止。
 
+> **监督会议准备（2026-11-19）：** [教师问题、传感器进展与下一步](docs/supervision-2026-11-19-summary.md)（含中英文汇报、结果图和真机对照方案）。
+
 ---
 
 ## 仓库
