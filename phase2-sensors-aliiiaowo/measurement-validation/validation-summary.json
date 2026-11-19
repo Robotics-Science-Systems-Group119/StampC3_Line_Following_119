@@ -1,0 +1,23 @@
+{
+  "repository_revision": "155d4a6b938cbecef24e9b78b29c161f51812b86",
+  "source_files_sha256": {
+    "SurfaceSensors02-white-trial-1.csv": "13b981b5a8b3ecc8fe19cd0a3c72b9e7060d15098b7e2726947d28da280fabd4",
+    "SurfaceSensors02-white-trial-2.csv": "4a04facaf73a750f89a46b1bed29ba9ea1d333066225c2f6a53dce7b32c88928",
+    "SurfaceSensors02-white-trial-3.csv": "3a1c9435a4d22cf06731de62444b8de4927dbf15dacb6fba4df82a8d4ba969a9"
+  },
+  "independent_placements": 3,
+  "folds": 3,
+  "channel_folds": 15,
+  "scores": {
+    "course_reference_mae_us": 305.5613333333333,
+    "channel_reference_mae_us": 30.688666666666666,
+    "within_only_nll": 10.286709102270878,
+    "hierarchical_marginal_nll": 5.803131435691036,
+    "within_only_95_coverage": 0.44133333333333336,
+    "hierarchical_95_coverage": 0.748
+  },
+  "hierarchical_nll_lower": true,
+  "scope": "White-surface static prediction only; same point predictor for the two uncertainty models; no physical line-following validation.",
+  "repository_csv_files": 96,
+  "formal_physical_line_following_dataset_identified": false
+}

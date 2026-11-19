@@ -1,0 +1,40 @@
+Finished.
+
+CHECKS_PASS: endpoints, outside-map response, seeded replay, noise mean/SD, persistent run bias
+RECORDED sensor0-pwm45-seed11901.csv
+RECORDED sensor1-pwm45-seed11901.csv
+RECORDED sensor2-pwm45-seed11901.csv
+RECORDED sensor2-pwm45-seed11902.csv
+RECORDED sensor2-pwm45-seed11903.csv
+RECORDED sensor2-pwm45-seed11904.csv
+RECORDED sensor2-pwm45-seed11905.csv
+RECORDED sensor3-pwm45-seed11901.csv
+RECORDED sensor3-pwm45-seed11902.csv
+RECORDED sensor3-pwm45-seed11903.csv
+RECORDED sensor3-pwm45-seed11904.csv
+RECORDED sensor3-pwm45-seed11905.csv
+RECORDED sensor0-pwm55-seed11901.csv
+RECORDED sensor1-pwm55-seed11901.csv
+RECORDED sensor2-pwm55-seed11901.csv
+RECORDED sensor2-pwm55-seed11902.csv
+RECORDED sensor2-pwm55-seed11903.csv
+RECORDED sensor2-pwm55-seed11904.csv
+RECORDED sensor2-pwm55-seed11905.csv
+RECORDED sensor3-pwm55-seed11901.csv
+RECORDED sensor3-pwm55-seed11902.csv
+RECORDED sensor3-pwm55-seed11903.csv
+RECORDED sensor3-pwm55-seed11904.csv
+RECORDED sensor3-pwm55-seed11905.csv
+RECORDED sensor0-pwm65-seed11901.csv
+RECORDED sensor1-pwm65-seed11901.csv
+RECORDED sensor2-pwm65-seed11901.csv
+RECORDED sensor2-pwm65-seed11902.csv
+RECORDED sensor2-pwm65-seed11903.csv
+RECORDED sensor2-pwm65-seed11904.csv
+RECORDED sensor2-pwm65-seed11905.csv
+RECORDED sensor3-pwm65-seed11901.csv
+RECORDED sensor3-pwm65-seed11902.csv
+RECORDED sensor3-pwm65-seed11903.csv
+RECORDED sensor3-pwm65-seed11904.csv
+RECORDED sensor3-pwm65-seed11905.csv
+SUITE_PASS

@@ -35,7 +35,7 @@ Bristol SEMTM0043/42 Robotics Science & Systems（CW2026，Paul O'Dowd）小组�
 └── ass1-odometry-czh/        Phase 1 里程计标定：代码、原始数据与结论（ZiHengCheng777）
 ```
 
-两个目录是 Phase 2 团队基线。`DigitalTwin/data/` 已由本组加入新 A3 赛道（`7711a1c`），因此不能再称整个目录与课程上游逐字节一致。电机模型已接入 `DigitalTwin/MotorsModel.pde`（四档，见 `docs/motor-model.md`）；里程计几何参数（r = 16.21 mm、B = 86.0 mm）已接入真机 `StampC3_Template/Controller.cpp` 和仿真 `DigitalTwin/OdometryCalibration.pde`（标定 / 课程默认两档，见 `docs/odometry-model.md`）；传感器模型仍待接入，后续模型修改应记录来源和版本。
+两个目录是 Phase 2 团队基线。`DigitalTwin/data/` 已由本组加入新 A3 赛道（`7711a1c`），因此不能再称整个目录与课程上游逐字节一致。电机模型已接入 `DigitalTwin/MotorsModel.pde`（四档，见 `docs/motor-model.md`）；里程计几何参数（r = 16.21 mm、B = 86.0 mm）已接入真机 `StampC3_Template/Controller.cpp` 和仿真 `DigitalTwin/OdometryCalibration.pde`（标定 / 课程默认两档，见 `docs/odometry-model.md`）；传感器逐通道白底参考、快噪声与运行间变化模型已接入（见 `docs/sensor-model.md`），后续模型修改应记录来源和版本。
 
 ---
 
@@ -175,3 +175,31 @@ Colab 存档（练习 02–07 的执行版 notebook + 输出图）：
 - 11 月 10 日的电机 A/B 是用课程默认几何跑的，要复现就把仿真开关设成 `false`。真机和仿真对比时，两边开关要一致。
 
 参数依据、局限和建议的检验见 [`docs/odometry-model.md`](docs/odometry-model.md)。
+
+
+---
+
+## Phase 2 — 表面反射传感器模型（Aliiiaowo）
+
+已完成传感器代码接入、固定步长仿真、实际 Processing 窗口运行与证据整理。
+根目录 `DigitalTwin/SurfaceSensorCalibration.pde` 默认选择 `MODEL_HIERARCHICAL`：
+逐通道白底参考 + 短时噪声 + 每次运行保持不变的摆放偏移。
+`MODEL_IDEAL`、`MODEL_WHITE_OFFSET`、`MODEL_WHITE_OFFSET_NOISE` 用于分离模型效应。
+同一张小组 A3 地图、电机迟滞与标定里程计、原控制器保持一致。
+
+- [模型说明与集成入口](docs/sensor-model.md)
+- [完整代码、复现流程与实测参数来源](phase2-sensors-aliiiaowo/README.md)
+- [36 次仿真、圈时/速度/偏差与原始 CSV](phase2-sensors-aliiiaowo/analysis/results.md)
+- [实际 Processing 30 秒截图与连续记录](phase2-sensors-aliiiaowo/evidence/final-visual-run/visual-run-manifest.json)
+- [为什么左下角蓝线内切，以及 24 组控制参数优化对照](phase2-sensors-aliiiaowo/corner-check/README.md)
+- [三次白底摆放的留出验证与 GitHub 数据核查](phase2-sensors-aliiiaowo/measurement-validation/data-review.md)
+
+蓝线表示车体中心，绿色表示前方约 45 mm 的 DN3 采样点，`V` 开关绿线。
+因此蓝线在直角处内切不能直接当作传感器误差。控制参数对照未找到同时满足
+车体偏差和速度约束的更优组合，保留了原主控制器。
+
+当前白端与变化幅度有静态实测依据，黑端/灰度响应跨度仍为假设。
+最新 main 已有电机和里程计数据，正式真机循迹圈时/轨迹对照仍需独立实验记录；
+本次不把仿真数据或静态白底验证称作动态真机验证。
+
+![传感器模型实际运行](phase2-sensors-aliiiaowo/evidence/final-visual-run/sensor-at-30000ms.png)

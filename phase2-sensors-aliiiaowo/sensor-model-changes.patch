@@ -1,0 +1,246 @@
+--- /dev/null
++++ b/DigitalTwin/SurfaceSensorCalibration.pde
+@@ -0,0 +1,50 @@
++/**
++ * Group 119 / Aliiiaowo: surface-sensor model configuration (2026-11-19).
++ * White references and short-term SDs come from three placements on 2026-11-05.
++ * This is an offset-only transfer hypothesis, not a calibrated black/grey curve.
++ * Use the same mode, seed and parameters throughout a run; restart after edits.
++ */
++static class SurfaceSensorCalibration_c {
++  static final int MODEL_IDEAL = 0;
++  static final int MODEL_WHITE_OFFSET = 1;
++  static final int MODEL_WHITE_OFFSET_NOISE = 2;
++  static final int MODEL_HIERARCHICAL = 3;
++
++  // Default for this integration copy. Select MODEL_IDEAL for the team's control.
++  static int MODEL_MODE = MODEL_HIERARCHICAL;
++  static long NOISE_SEED = 11901L;
++  static final float IDEAL_WHITE_US = 400.0;
++  static final float IDEAL_BLACK_US = 2000.0;
++  static final float[] WHITE_REFERENCE_US = {974.0, 562.0, 558.5, 520.0, 879.0};
++  // Median of the three within-placement SDs; NOT between-placement variation.
++  static final float[] WITHIN_SD_US = {14.12457693, 13.91935959, 10.44286691, 9.82715937, 10.94132776};
++  // Changes between three independently repositioned white placements.
++  // This component is drawn ONCE per sensor/run, not at each control step.
++  static final float[] BETWEEN_PLACEMENT_SD_US = {
++    24.66948182, 19.13983629, 44.53088816, 35.10816619, 13.44432966
++  };
++
++  static void configure(int mode, long seed) {
++    if (mode < MODEL_IDEAL || mode > MODEL_HIERARCHICAL) {
++      throw new IllegalArgumentException("Unknown sensor model mode: " + mode);
++    }
++    MODEL_MODE = mode;
++    NOISE_SEED = seed;
++  }
++
++  static int channelIndex(String name) {
++    for (int i=0; i<5; i++) if (name.equals("DN"+(i+1))) return i;
++    throw new IllegalArgumentException("Expected DN1..DN5; got " + name);
++  }
++
++  static float whiteReference(int channel) {
++    return MODEL_MODE == MODEL_IDEAL ? IDEAL_WHITE_US : WHITE_REFERENCE_US[channel];
++  }
++
++  static String modelName() {
++    if (MODEL_MODE == MODEL_IDEAL) return "ideal";
++    if (MODEL_MODE == MODEL_WHITE_OFFSET) return "white_offset_candidate";
++    if (MODEL_MODE == MODEL_WHITE_OFFSET_NOISE) return "white_offset_noise_candidate";
++    return "aliiiaowo_hierarchical_sensor";
++  }
++}
+--- a/DigitalTwin/SurfaceSensorModel.pde
++++ b/DigitalTwin/SurfaceSensorModel.pde
+@@ -4,15 +4,21 @@
+ }
+ 
+ /**
+- * @brief Ideal image-sampling model for one downward-facing surface sensor.
++ * @brief Aliiiaowo's channel-specific response and noise model.
+  * @details Local coordinates are in mm in the robot frame. The source image
+  * is treated as 1 pixel per mm, centred on its configured world offset, with
+- * image y inverted relative to world y.
++ * image y inverted relative to world y. The measured white reference and
++ * within-placement noise and optional persistent run bias are applied to
++ * the point-sampling input. Run bias represents observed repositioning variation.
++ * The grey-response span remains a hypothesis; see SurfaceSensorCalibration.
+  */
+ class SurfaceSensorModel_c {
+   String name;
+   float localX;
+   float localY;
++  final int channelIndex;
++  final java.util.Random channelNoise;
++  final float placementBias;
+ 
+   /**
+    * @param nameIn Human-readable channel name, such as DN1.
+@@ -21,21 +27,50 @@
+    */
+   SurfaceSensorModel_c(String nameIn, float radiusMm, float angleDegrees) {
+     name = nameIn;
++    channelIndex = SurfaceSensorCalibration_c.channelIndex(nameIn);
++    channelNoise = new java.util.Random(SurfaceSensorCalibration_c.NOISE_SEED
++      + 104729L * channelIndex);
++    java.util.Random placementNoise = new java.util.Random(
++      SurfaceSensorCalibration_c.NOISE_SEED ^ 0x5DEECE66DL ^ (104729L * channelIndex));
++    placementBias = (float) placementNoise.nextGaussian()
++      * SurfaceSensorCalibration_c.BETWEEN_PLACEMENT_SD_US[channelIndex];
+     localX = radiusMm * cos(radians(angleDegrees));
+     localY = radiusMm * sin(radians(angleDegrees));
+   }
+ 
+   /**
+-   * @brief Converts an image brightness sample into an ideal sensor reading.
++   * @brief Converts image brightness to the selected channel response model.
+    * @param image Surface image, centred on the supplied world offset.
+    * @param surfaceOffsetX Surface-image x offset in world millimetres.
+    * @param surfaceOffsetY Surface-image y offset in world millimetres.
+    * @param robotX Robot x position in mm.
+    * @param robotY Robot y position in mm.
+    * @param robotTheta Robot heading in radians.
+-   * @return 2000 for black, 400 for white or a location outside the image.
++   * @return Ideal-mode response, or the channel white-offset/noise response.
+    */
+   float sample(PImage image, float surfaceOffsetX, float surfaceOffsetY,
++    float robotX, float robotY, float robotTheta) {
++    float ideal = sampleIdeal(image, surfaceOffsetX, surfaceOffsetY,
++      robotX, robotY, robotTheta);
++    // Mode 0 is the unmodified ideal output, including outside-image samples.
++    if (SurfaceSensorCalibration_c.MODEL_MODE == SurfaceSensorCalibration_c.MODEL_IDEAL) {
++      return ideal;
++    }
++    float value = ideal + SurfaceSensorCalibration_c.WHITE_REFERENCE_US[channelIndex]
++      - SurfaceSensorCalibration_c.IDEAL_WHITE_US;
++    if (SurfaceSensorCalibration_c.MODEL_MODE == SurfaceSensorCalibration_c.MODEL_HIERARCHICAL) {
++      value += placementBias;
++    }
++    if (SurfaceSensorCalibration_c.MODEL_MODE >= SurfaceSensorCalibration_c.MODEL_WHITE_OFFSET_NOISE) {
++      value += (float) channelNoise.nextGaussian()
++        * SurfaceSensorCalibration_c.WITHIN_SD_US[channelIndex];
++    }
++    // No upper saturation value has been calibrated. Do not invent one.
++    return max(0.0, value);
++  }
++
++  /** Original ideal point sampler retained as the controlled reference. */
++  float sampleIdeal(PImage image, float surfaceOffsetX, float surfaceOffsetY,
+     float robotX, float robotY, float robotTheta) {
+     float worldX = robotX + localX * cos(robotTheta) - localY * sin(robotTheta);
+     float worldY = robotY + localX * sin(robotTheta) + localY * cos(robotTheta);
+@@ -48,11 +83,12 @@
+   }
+ 
+   /** @brief Draws a small sensor marker in the robot frame.
+-   * @param reading Current ideal sensor reading, used to set marker shade.
++   * @param reading Current channel reading, used to set marker shade.
+    */
+   void draw(float reading) {
+     pushStyle();
+-    fill(map(reading, 400, 2000, 220, 20));
++    float white = SurfaceSensorCalibration_c.whiteReference(channelIndex);
++    fill(constrain(map(reading, white, white + 1600.0, 220, 20), 20, 220));
+     stroke(20);
+     rectMode(CENTER);
+     rect(localX, localY, 3, 3);
+--- a/DigitalTwin/DigitalTwin.pde
++++ b/DigitalTwin/DigitalTwin.pde
+@@ -35,7 +35,10 @@
+   //surface.setLocation(0, 0);
+   surface.setTitle("CW2026 Digital Twin");
+   simulator = new Simulator(this, SURFACE_OFFSET_X_MM, SURFACE_OFFSET_Y_MM);
++  surface.setTitle("Group 119 - Aliiiaowo sensor - " + SurfaceSensorCalibration_c.modelName());
+   println("MotorsModel mode: " + MotorsModel_c.modelName());
++  println("SurfaceSensor model: " + SurfaceSensorCalibration_c.modelName()
++    + ", noise seed = " + SurfaceSensorCalibration_c.NOISE_SEED);
+ 
+ }
+ 
+--- a/DigitalTwin/Simulator.pde
++++ b/DigitalTwin/Simulator.pde
+@@ -46,6 +46,8 @@
+   /** @brief Maximum retained trail points; one point per 10 ms model step. */
+   final int maximumTrailPoints = 6000;
+   ArrayList<PVector> simulatedTrail = new ArrayList<PVector>();
++  ArrayList<PVector> sensorTrail = new ArrayList<PVector>();
++  boolean showSensorTrail = true;
+   ArrayList<PVector> ghostTrail = new ArrayList<PVector>();
+   int simulatorMode = SANDBOX;
+   boolean liveArmed = false;
+@@ -152,6 +154,7 @@
+       && steps < maximumCatchUpSteps) {
+       robot.advanceTime(simulationUpdateIntervalMs);
+       updateLiveClock();
++      recordSensorSampleTrail();
+       controller.update(robot);
+       robot.updatePhysics(simulationUpdateIntervalMs);
+       recordSimulatedTrail();
+@@ -267,6 +270,17 @@
+     if (simulatedTrail.size() > maximumTrailPoints) simulatedTrail.remove(0);
+   }
+ 
++  /** @brief Records DN3's position before the controller samples the surface. */
++  void recordSensorSampleTrail() {
++    if (!showTrail) return;
++    RobotPose_c pose = robot.odometry.pose;
++    SurfaceSensorModel_c centre = robot.sensors[2];
++    float x = pose.x + centre.localX * cos(pose.theta) - centre.localY * sin(pose.theta);
++    float y = pose.y + centre.localX * sin(pose.theta) + centre.localY * cos(pose.theta);
++    sensorTrail.add(new PVector(x, y));
++    if (sensorTrail.size() > maximumTrailPoints) sensorTrail.remove(0);
++  }
++
+   /** @brief Retains the latest physical-robot pose for the live path. */
+   void recordGhostTrail() {
+     if (!showTrail || ghost.timestampMs < 0) return;
+@@ -281,6 +295,7 @@
+   /** @brief Clears both trails without changing the models. */
+   void clearTrails() {
+     simulatedTrail.clear();
++    sensorTrail.clear();
+     ghostTrail.clear();
+   }
+ 
+@@ -296,6 +311,14 @@
+       for (PVector point : simulatedTrail) vertex(point.x, point.y);
+       endShape();
+     }
++    if (showSensorTrail && sensorTrail.size() > 1) {
++      stroke(0, 165, 85, 240);
++      strokeWeight(1.8 / zoom);
++      beginShape();
++      for (PVector point : sensorTrail) vertex(point.x, point.y);
++      endShape();
++      strokeWeight(3.0 / zoom);
++    }
+     if (ghostTrail.size() > 1) {
+       stroke(255, 120, 0, 230);
+       beginShape();
+@@ -320,6 +343,7 @@
+    * @param pressedKeyCode Processing key code for arrow-key panning.
+    */
+   void handleKey(char pressedKey, int pressedKeyCode) {
++    if (pressedKey == 'v' || pressedKey == 'V') showSensorTrail = !showSensorTrail;
+     if (pressedKey == 'g' || pressedKey == 'G') showTelemetry = !showTelemetry;
+     if (pressedKey == 't' || pressedKey == 'T') trackRobot = !trackRobot;
+     if (pressedKey == 'p' || pressedKey == 'P') showTrail = !showTrail;
+@@ -361,7 +385,7 @@
+     rectMode(CORNER);
+     noStroke();
+     fill(255, 255, 255, 205);
+-    rect(margin - 6, margin - 6, contentWidth + 12, lineHeight * 4 + 12, 5);
++    rect(margin - 6, margin - 6, contentWidth + 12, lineHeight * 5 + 12, 5);
+     fill(30);
+     textSize(max(12, 13 * uiScale()));
+     text("Robot pose: " + nf(robot.odometry.pose.x, 0, 1) + ", "
+@@ -373,6 +397,8 @@
+       margin, margin + lineHeight * 2, contentWidth, lineHeight);
+     text(tcpStatus, margin, margin + lineHeight * 3, contentWidth, lineHeight);
+     text(liveStatus(), margin, margin + lineHeight * 4, contentWidth, lineHeight);
++    text("Blue: body centre   Green: DN3 sample point (V toggles)",
++      margin, margin + lineHeight * 5, contentWidth, lineHeight);
+     popStyle();
+   }
+ 

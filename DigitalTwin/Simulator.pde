@@ -46,6 +46,8 @@ class Simulator {
   /** @brief Maximum retained trail points; one point per 10 ms model step. */
   final int maximumTrailPoints = 6000;
   ArrayList<PVector> simulatedTrail = new ArrayList<PVector>();
+  ArrayList<PVector> sensorTrail = new ArrayList<PVector>();
+  boolean showSensorTrail = true;
   ArrayList<PVector> ghostTrail = new ArrayList<PVector>();
   int simulatorMode = SANDBOX;
   boolean liveArmed = false;
@@ -152,6 +154,7 @@ class Simulator {
       && steps < maximumCatchUpSteps) {
       robot.advanceTime(simulationUpdateIntervalMs);
       updateLiveClock();
+      recordSensorSampleTrail();
       controller.update(robot);
       robot.updatePhysics(simulationUpdateIntervalMs);
       recordSimulatedTrail();
@@ -267,6 +270,17 @@ class Simulator {
     if (simulatedTrail.size() > maximumTrailPoints) simulatedTrail.remove(0);
   }
 
+  /** @brief Records DN3's position before the controller samples the surface. */
+  void recordSensorSampleTrail() {
+    if (!showTrail) return;
+    RobotPose_c pose = robot.odometry.pose;
+    SurfaceSensorModel_c centre = robot.sensors[2];
+    float x = pose.x + centre.localX * cos(pose.theta) - centre.localY * sin(pose.theta);
+    float y = pose.y + centre.localX * sin(pose.theta) + centre.localY * cos(pose.theta);
+    sensorTrail.add(new PVector(x, y));
+    if (sensorTrail.size() > maximumTrailPoints) sensorTrail.remove(0);
+  }
+
   /** @brief Retains the latest physical-robot pose for the live path. */
   void recordGhostTrail() {
     if (!showTrail || ghost.timestampMs < 0) return;
@@ -281,6 +295,7 @@ class Simulator {
   /** @brief Clears both trails without changing the models. */
   void clearTrails() {
     simulatedTrail.clear();
+    sensorTrail.clear();
     ghostTrail.clear();
   }
 
@@ -295,6 +310,14 @@ class Simulator {
       beginShape();
       for (PVector point : simulatedTrail) vertex(point.x, point.y);
       endShape();
+    }
+    if (showSensorTrail && sensorTrail.size() > 1) {
+      stroke(0, 165, 85, 240);
+      strokeWeight(1.8 / zoom);
+      beginShape();
+      for (PVector point : sensorTrail) vertex(point.x, point.y);
+      endShape();
+      strokeWeight(3.0 / zoom);
     }
     if (ghostTrail.size() > 1) {
       stroke(255, 120, 0, 230);
@@ -320,6 +343,7 @@ class Simulator {
    * @param pressedKeyCode Processing key code for arrow-key panning.
    */
   void handleKey(char pressedKey, int pressedKeyCode) {
+    if (pressedKey == 'v' || pressedKey == 'V') showSensorTrail = !showSensorTrail;
     if (pressedKey == 'g' || pressedKey == 'G') showTelemetry = !showTelemetry;
     if (pressedKey == 't' || pressedKey == 'T') trackRobot = !trackRobot;
     if (pressedKey == 'p' || pressedKey == 'P') showTrail = !showTrail;
@@ -361,7 +385,7 @@ class Simulator {
     rectMode(CORNER);
     noStroke();
     fill(255, 255, 255, 205);
-    rect(margin - 6, margin - 6, contentWidth + 12, lineHeight * 4 + 12, 5);
+    rect(margin - 6, margin - 6, contentWidth + 12, lineHeight * 5 + 12, 5);
     fill(30);
     textSize(max(12, 13 * uiScale()));
     text("Robot pose: " + nf(robot.odometry.pose.x, 0, 1) + ", "
@@ -373,6 +397,8 @@ class Simulator {
       margin, margin + lineHeight * 2, contentWidth, lineHeight);
     text(tcpStatus, margin, margin + lineHeight * 3, contentWidth, lineHeight);
     text(liveStatus(), margin, margin + lineHeight * 4, contentWidth, lineHeight);
+    text("Blue: body centre   Green: DN3 sample point (V toggles)",
+      margin, margin + lineHeight * 5, contentWidth, lineHeight);
     popStyle();
   }
 
