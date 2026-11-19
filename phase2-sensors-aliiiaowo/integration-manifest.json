@@ -1,0 +1,69 @@
+{
+  "date": "2026-11-19",
+  "source_archive": "StampC3_Line_Following_119-main (1).zip",
+  "source_archive_sha256": "11ffcd81f8205ef0cfc3c1fafd1a541f0fb7548a99031714e20c63bee801defa",
+  "new_or_modified_files": [
+    "DigitalTwin/SurfaceSensorCalibration.pde",
+    "DigitalTwin/SurfaceSensorModel.pde",
+    "DigitalTwin/DigitalTwin.pde",
+    "DigitalTwin/Simulator.pde"
+  ],
+  "unchanged_team_files": {
+    "DigitalTwin/Controller.pde": "3f37340efb710e6651e6ad17712394f89beee56440b0dba81e35fddc90cdd4b6",
+    "DigitalTwin/data/line_track_A3.pdf": "6f4ca2b00ad95863023bde49d9f4b1f73201c5065cbf146293e543754d9054c0",
+    "DigitalTwin/data/line_track_A3.svg": "c3ddde1c97419b0b8d913866c908d24953a1bfc3be28ee2ae1bb56af2ae84b14",
+    "DigitalTwin/data/surface.png": "aecabc267ec6d865c1569650aa34821c40f9d4cc4a9a4b79fa373edb7af70f8a",
+    "DigitalTwin/Graphing.pde": "0a7b3964b423f74b0f39f896436f652236969ce80ceac870ae5057f1d72b6ce8",
+    "DigitalTwin/MotorsModel.pde": "8fec805fa67eaac35a1af1eebdb4c9f239a6144302ab94c0c515d9743046b6b5",
+    "DigitalTwin/OdometryCalibration.pde": "ac7f14a69bd65054b48d15bdf613236727895e078bafc5507caf78926a70c7a8",
+    "DigitalTwin/OdometryModel.pde": "bcc740032285102e8c12df2554c9ebf34ab533cf17ee83d3a0cea3d3fb3d76e5",
+    "DigitalTwin/RobotSimulation.pde": "24c12b80f0255b8b96c8bcfe7e697dd96b81a9733a045f886f673e13c5e4a20e",
+    "DigitalTwin/sketch.properties": "6f729f764d685585950b921c90cb881330df8c96af5eb511b398a31852314ecb",
+    "DigitalTwin/surface.png": "7272671f4f3121966cbf98579b2750a6e3fead7e0dd5a6618547c8317991dd52",
+    "DigitalTwin/surface2.png": "b3de94fc842c0137a3bf43f035af318b85745a7ae92edbb51711881a6e28ba48",
+    "DigitalTwin/TaskTimer.pde": "90a9156897e8304d0af820a35cf9f36980795457fa495b20eb463eec2b53a833",
+    "DigitalTwin/TCPTelemetry.pde": "dbb502861c28e84f6577ed22a4d233bc6cf7cf5cc352c79ae24513df3c6a66db"
+  },
+  "white_reference_provenance": "2026-11-05 individual measurements; three independent white placements; parameter transfer to the Phase 2 robot remains an applicability check",
+  "hypotheses": [
+    "constant additive offset across brightness, inferred only at white",
+    "optional independent Gaussian measurement noise, SD from short static within-placement data",
+    "same ideal point footprint and grey-response gain as the team reference",
+    "independent Gaussian persistent per-run offsets with SD from three placement medians"
+  ],
+  "not_fitted": [
+    "black endpoint",
+    "saturation",
+    "grey-response curve",
+    "sensor footprint",
+    "dynamic lag",
+    "time-varying drift",
+    "cross-channel covariance"
+  ],
+  "default_sensor_mode": 3,
+  "motor_mode": 3,
+  "wheel_radius_mm": 16.23,
+  "wheel_separation_mm": 84.8,
+  "checks": {
+    "full_sketch_compiled": true,
+    "sensor_distribution_and_persistent_bias_checks": true,
+    "original_ideal_reference_exact_match_base_pwm": [
+      45,
+      55,
+      65
+    ],
+    "integrated_runs": 36,
+    "integrated_rows": 108000,
+    "extra_control_sweep_runs": 24,
+    "gui_vs_headless_3000_rows_exact": true,
+    "white_validation": "leave-one-placement-out, 3 independent placements",
+    "formal_dynamic_physical_validation_available": false
+  },
+  "modified_files_sha256": {
+    "DigitalTwin/SurfaceSensorCalibration.pde": "ffbaba19c28e3f11a0825fc04c48b236f6ac3c2e61095ff096ce676b741e7b41",
+    "DigitalTwin/SurfaceSensorModel.pde": "80ce5a2e1672534a0830d6911a01023a6852f3feac555b449a6ba200497b4990",
+    "DigitalTwin/DigitalTwin.pde": "801d8fe6b98b3ec708dec485f34f18a81920a98abe95ec259a7c8a892ba381f9",
+    "DigitalTwin/Simulator.pde": "f195d18324e2455cde880f2404531fed6a1ce47379e5647c0c2c9dd92657bc52"
+  },
+  "reviewed_git_revision": "155d4a6b938cbecef24e9b78b29c161f51812b86"
+}

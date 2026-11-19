@@ -1,0 +1,26 @@
+{
+  "baseline": {
+    "gain": 0.01,
+    "slowdown": 0.0,
+    "mean_path_speed_mm_s": 126.58936111518692,
+    "body_p95_mm": 9.026622730323929,
+    "bottom_left_body_p95_mm": 13.362866600000007,
+    "dn3_following_p95_mm": 8.840567571303815,
+    "searching_s": 1.73,
+    "stopped_s": 0.0,
+    "raw_directory": "g0.01-s0.0"
+  },
+  "best_training_seed": {
+    "gain": 0.01,
+    "slowdown": 0.0,
+    "mean_path_speed_mm_s": 126.58936111518692,
+    "body_p95_mm": 9.026622730323929,
+    "bottom_left_body_p95_mm": 13.362866600000007,
+    "dn3_following_p95_mm": 8.840567571303815,
+    "searching_s": 1.73,
+    "stopped_s": 0.0,
+    "raw_directory": "g0.01-s0.0"
+  },
+  "selection": "Reduce lower-left body p95 without increasing overall body p95 or losing >10% path speed; no stopped steps.",
+  "scope": "One simulated seed at PWM45; not physical validation and not used to recalibrate sensors."
+}

@@ -1,0 +1,15 @@
+{
+  "sensor_mode": 3,
+  "seed": 11901,
+  "base_pwm": 45,
+  "duration_ms": 30000,
+  "rows": 3000,
+  "gui_csv_matches_headless_bytes": true,
+  "new_trail_does_not_change_model_output": "see dn3-diagnostic/visual-run-manifest.json",
+  "csv_sha256": "6a430e9d347ba8a679ca4e99be2e8f629cc091947018f9ddcefda09fbc03857c",
+  "native_rendered_frames": [
+    "sensor-at-10000ms.png",
+    "sensor-at-20000ms.png",
+    "sensor-at-30000ms.png"
+  ]
+}

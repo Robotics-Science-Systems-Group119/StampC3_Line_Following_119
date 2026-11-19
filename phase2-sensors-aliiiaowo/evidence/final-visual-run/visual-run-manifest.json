@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-19",
+  "sensor_mode": 3,
+  "seed": 11901,
+  "base_pwm": 45,
+  "duration_ms": 30000,
+  "rows": 3000,
+  "map_sha256": "aecabc267ec6d865c1569650aa34821c40f9d4cc4a9a4b79fa373edb7af70f8a",
+  "gui_csv_matches_headless_bytes": true,
+  "csv_sha256": "6a430e9d347ba8a679ca4e99be2e8f629cc091947018f9ddcefda09fbc03857c",
+  "native_rendered_frames": [
+    "sensor-at-10000ms.png",
+    "sensor-at-20010ms.png",
+    "sensor-at-30000ms.png"
+  ],
+  "frame_times_ms": [
+    10000,
+    20010,
+    30000
+  ],
+  "capture_stop": "Physics and recording stop at 30 seconds; renderer keeps repainting the frozen result."
+}

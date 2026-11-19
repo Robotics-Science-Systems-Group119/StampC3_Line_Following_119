@@ -35,7 +35,10 @@ void setup() {
   //surface.setLocation(0, 0);
   surface.setTitle("CW2026 Digital Twin");
   simulator = new Simulator(this, SURFACE_OFFSET_X_MM, SURFACE_OFFSET_Y_MM);
+  surface.setTitle("Group 119 - Aliiiaowo sensor - " + SurfaceSensorCalibration_c.modelName());
   println("MotorsModel mode: " + MotorsModel_c.modelName());
+  println("SurfaceSensor model: " + SurfaceSensorCalibration_c.modelName()
+    + ", noise seed = " + SurfaceSensorCalibration_c.NOISE_SEED);
 
 }
 

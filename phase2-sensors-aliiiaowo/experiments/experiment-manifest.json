@@ -1,0 +1,40 @@
+{
+  "processing_home": "C:\\Program Files\\Processing",
+  "duration_simulation_ms": 30000,
+  "step_ms": 10,
+  "base_pwm_values": [
+    45,
+    55,
+    65
+  ],
+  "sensor_modes": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "noise_seeds": [
+    11901,
+    11902,
+    11903,
+    11904,
+    11905
+  ],
+  "motor_and_odometry": "unchanged team defaults from provided archive",
+  "original_ideal_regression": {
+    "sensor0-pwm45-seed11901.csv": true,
+    "sensor0-pwm55-seed11901.csv": true,
+    "sensor0-pwm65-seed11901.csv": true
+  },
+  "input_map_sha256": "aecabc267ec6d865c1569650aa34821c40f9d4cc4a9a4b79fa373edb7af70f8a",
+  "model_files_sha256": {
+    "Controller.pde": "3f37340efb710e6651e6ad17712394f89beee56440b0dba81e35fddc90cdd4b6",
+    "RobotSimulation.pde": "24c12b80f0255b8b96c8bcfe7e697dd96b81a9733a045f886f673e13c5e4a20e",
+    "OdometryModel.pde": "bcc740032285102e8c12df2554c9ebf34ab533cf17ee83d3a0cea3d3fb3d76e5",
+    "OdometryCalibration.pde": "ac7f14a69bd65054b48d15bdf613236727895e078bafc5507caf78926a70c7a8",
+    "MotorsModel.pde": "8fec805fa67eaac35a1af1eebdb4c9f239a6144302ab94c0c515d9743046b6b5",
+    "TaskTimer.pde": "90a9156897e8304d0af820a35cf9f36980795457fa495b20eb463eec2b53a833",
+    "SurfaceSensorModel.pde": "80ce5a2e1672534a0830d6911a01023a6852f3feac555b449a6ba200497b4990",
+    "SurfaceSensorCalibration.pde": "ffbaba19c28e3f11a0825fc04c48b236f6ac3c2e61095ff096ce676b741e7b41"
+  }
+}

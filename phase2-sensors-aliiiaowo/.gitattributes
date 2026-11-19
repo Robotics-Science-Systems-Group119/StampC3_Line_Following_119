@@ -1,0 +1,5 @@
+# Preserve source and experiment evidence exactly, including original newlines.
+* -text
+*.png binary
+*.jpg binary
+*.pdf binary
