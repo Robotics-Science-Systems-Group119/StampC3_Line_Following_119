@@ -1,0 +1,11 @@
+saved_at,file,direction,commanded_deg,status,reason,motion_s,centre_shift_mm,front_end_deg,back_end_deg,odometry_deg_B90,actual_deg,B_eff_mm,err_M0,err_M1,err_M2,err_M3,note
+20261123-042051,rotation_trial001_+1.5708_20261123-042051.csv,CCW,90,excluded,turn took 6.5 s (>5 s) and centre moved 24 mm; marked 不计,6.51,24.4,,,86.87,,,,,,,不计
+20261123-042147,rotation_trial002_+1.5708_20261123-042147.csv,CCW,90,valid,,0.83,4.8,86.0,265.0,86.68,85.5,91.25,0.06,1.18,5.21,3.75,
+20261123-042326,rotation_trial001_-1.5708_20261123-042326.csv,CW,-90,excluded,"end reading entered incorrectly (front 85, back missing); repeated",1.56,0.9,85.0,,-85.59,,,,,,,重计数
+20261123-042507,rotation_trial002_-1.5708_20261123-042507.csv,CW,-90,valid,,0.71,1.2,269.0,91.0,-86.5,-90.0,86.5,-4.62,-3.5,0.52,2.02,
+20261123-044210,rotation_trial001_-1.5708_20261123-044210.csv,CW,-90,valid,,0.72,0.6,274.0,93.0,-86.87,-86.5,90.38,-0.76,0.37,4.41,5.91,
+20261123-044719,rotation_trial001_+1.5708_20261123-044719.csv,CCW,90,front-only,back reading missing; front end only,0.71,0.8,87.0,,86.32,87.0,89.3,-1.8,-0.68,3.34,1.88,
+20261123-045658,rotation_trial001_+3.1416_20261123-045658.csv,CCW,180,excluded,no end reading recorded,3.51,13.9,,,170.29,,,,,,,
+20261123-045737,rotation_trial002_+3.1416_20261123-045737.csv,CCW,180,excluded,motion helper timed out; turned only 86 deg and centre moved 62 mm,1.28,61.5,,,86.14,,,,,,,
+20261123-045801,rotation_trial003_+3.1416_20261123-045801.csv,CCW,180,valid,,1.45,10.9,178.0,359.0,170.83,178.5,86.13,-9.88,-7.67,0.28,-2.61,
+20261123-050122,rotation_trial001_-3.1416_20261123-050122.csv,CW,-180,valid,,2.35,5.7,178.0,1.0,-170.65,-180.5,85.09,-12.06,-9.85,-1.91,1.04,
