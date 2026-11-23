@@ -116,7 +116,15 @@ so reproducing v1 requires editing the constants back.
   (afternoon and evening), so direction and session are confounded.
 - B comes from in-place turns with the motion helper. Line following turns
   while moving; whether the in-place value holds there has not been tested yet.
-- The held-back check (one +90° and one −90° turn) is still to be done.
+- Version 1 held-back check (2026-11-23, same car and sheet, not used for fitting):
+  repeated 180° turns agreed with B = 86.0 mm (mean error −0.8°, RMS 1.4°, n = 2),
+  but 90° turns did not. Their effective B was about 89 mm, and B = 86.0
+  over-predicted them by 3.4° on average (RMS 4.0°, n = 3), while B = 90 erred by
+  −0.7° (RMS 2.1°). The effective B therefore seems to depend on the size of the
+  turn; with only three 90° trials and about ±2° reading error the difference is
+  not yet significant (Welch t-test p ≈ 0.13). Data:
+  `ass1-odometry-czh/data/rotation_holdout_check.csv`. Version 2 was also
+  calibrated with in-place turns of about 180°, so the same caution may apply.
 
 ## Suggested check
 
@@ -129,5 +137,6 @@ close to 6.28.
 
 | Date | Change |
 |---|---|
+| 2026-11-23 | v1 held-back check: 180° turns agree with B = 86.0 mm, 90° turns suggest an effective B of about 89 mm (see Known limitations) |
 | 2026-11-17 | v2: switched the default to FallingFrost's car (r = 16.23 mm, B = 84.8 mm); v1 values retained for reference |
 | 2026-11-16 | v1: calibrated r = 16.21 mm and B = 86.0 mm added to robot and twin, with switches (default: calibrated) |
