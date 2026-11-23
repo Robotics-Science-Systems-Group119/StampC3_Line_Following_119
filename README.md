@@ -37,7 +37,7 @@ Bristol SEMTM0043/42 Robotics Science & Systems（CW2026，Paul O'Dowd）小组�
 └── ass1-odometry-czh/        Phase 1 里程计标定：代码、原始数据与结论（ZiHengCheng777）
 ```
 
-两个目录是 Phase 2 团队基线。`DigitalTwin/data/` 已由本组加入新 A3 赛道（`7711a1c`），因此不能再称整个目录与课程上游逐字节一致。电机模型已接入 `DigitalTwin/MotorsModel.pde`（四档，见 `docs/motor-model.md`）；里程计几何参数（r = 16.21 mm、B = 86.0 mm）已接入真机 `StampC3_Template/Controller.cpp` 和仿真 `DigitalTwin/OdometryCalibration.pde`（标定 / 课程默认两档，见 `docs/odometry-model.md`）；传感器逐通道白底参考、快噪声与运行间变化模型已接入（见 `docs/sensor-model.md`），后续模型修改应记录来源和版本。
+两个目录是 Phase 2 团队基线。`DigitalTwin/data/` 已由本组加入新 A3 赛道（`7711a1c`），因此不能再称整个目录与课程上游逐字节一致。电机模型已接入 `DigitalTwin/MotorsModel.pde`（四档，见 `docs/motor-model.md`）；里程计几何参数（当前默认为 FallingFrost 那辆车的 r = 16.23 mm、B = 84.8 mm）已接入真机 `StampC3_Template/Controller.cpp` 和仿真 `DigitalTwin/OdometryCalibration.pde`（标定 / 课程默认两档，见 `docs/odometry-model.md`）；传感器逐通道白底参考、快噪声与运行间变化模型已接入（见 `docs/sensor-model.md`），后续模型修改应记录来源和版本。
 
 ---
 
@@ -142,9 +142,9 @@ Colab 存档（练习 02–07 的执行版 notebook + 输出图）：
 
 ## Phase 1 里程计：`ass1-odometry-czh/`
 
-作者 ZiHengCheng777（程子恒），2026-11-15 至 11-16 的里程计标定归档。主入口 → [`ass1-odometry-czh/README.md`](ass1-odometry-czh/README.md)
+作者 ZiHengCheng777（程子恒），2026-11-15 至 11-23 的里程计标定与留出检验归档。主入口 → [`ass1-odometry-czh/README.md`](ass1-odometry-czh/README.md)
 
-直线 100 mm 5 次有效，有效轮子半径 **r = 16.21 mm**（课程默认 16.0）；原地转 180° 逆时针、顺时针各 5 次有效，有效轮距 **B = 86.0 mm**（课程默认 90.0，95% 置信区间 84.7–87.4）。用课程默认值时，里程计算出的转角比实际少约 4–7%。两个方向的 B 不一样（逆时针 87.4、顺时针 84.6），原因待查；留出检验（±90° 各一次）待补。测试固件、采集脚本、原始 CSV 和有效/剔除表都在该目录。
+直线 100 mm 5 次有效，有效轮子半径 **r = 16.21 mm**（课程默认 16.0）；原地转 180° 逆时针、顺时针各 5 次有效，有效轮距 **B = 86.0 mm**（课程默认 90.0，95% 置信区间 84.7–87.4）。用课程默认值时，里程计算出的转角比实际少约 4–7%。两个方向的 B 不一样（逆时针 87.4、顺时针 84.6），原因待查。2026-11-23 的留出检验：同类 180° 转弯用 B = 86.0 预测误差小于 2°；但 90° 转弯的有效轮距约 89 mm，用 86.0 会多预测约 3.4°（约 4%），说明有效轮距和转弯大小有关（90° 只有 3 次有效，差别还不显著）。测试固件、采集脚本、原始 CSV 和有效/剔除表都在该目录。
 
 ---
 
