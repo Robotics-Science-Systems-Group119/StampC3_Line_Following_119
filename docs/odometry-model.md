@@ -108,23 +108,22 @@ so reproducing v1 requires editing the constants back.
 - The Version 2 B is a pooled value; left/right asymmetry was not resolved.
 - The Version 2 r is an effective rolling radius under the trial load; a change
   of tyre, surface or load would require rechecking it.
-- Version 1: the two turn directions disagree (Welch t-test p ≈ 0.009). Possible causes: a
-  left/right asymmetry of the robot, or a constant reading offset of about 3° in
-  the hand measurement. The pooled value cancels a constant offset; a single B
-  leaves about ±1.6% error per direction.
-- Anticlockwise and clockwise turns were measured in different sessions
-  (afternoon and evening), so direction and session are confounded.
+- Version 1: in the 2026-11-16 pilot the two turn directions disagreed (Welch
+  t-test p ≈ 0.009), but anticlockwise and clockwise turns were measured in
+  different sessions (afternoon and evening). Repeated with both directions in
+  one session on 2026-11-24, they agreed (86.5 vs 86.2 mm, p = 0.34), so no
+  direction term is needed.
 - B comes from in-place turns with the motion helper. Line following turns
   while moving; whether the in-place value holds there has not been tested yet.
-- Version 1 held-back check (2026-11-23, same car and sheet, not used for fitting):
-  repeated 180° turns agreed with B = 86.0 mm (mean error −0.8°, RMS 1.4°, n = 2),
-  but 90° turns did not. Their effective B was about 89 mm, and B = 86.0
-  over-predicted them by 3.4° on average (RMS 4.0°, n = 3), while B = 90 erred by
-  −0.7° (RMS 2.1°). The effective B therefore seems to depend on the size of the
-  turn; with only three 90° trials and about ±2° reading error the difference is
-  not yet significant (Welch t-test p ≈ 0.13). Data:
-  `ass1-odometry-czh/data/rotation_holdout_check.csv`. Version 2 was also
-  calibrated with in-place turns of about 180°, so the same caution may apply.
+- Version 1 final data (2026-11-23 and 11-24, same car and sheet, five turns per
+  direction at each size): the effective B is 86.3 mm for 180° turns (95% CI
+  86.0–86.6) but 88.9 mm for 90° turns (87.9–89.9), a difference of 2.6 mm
+  (Welch t-test p = 0.0001). It depends on the size of the turn, so no single B
+  fits both: 86.3 mm over-predicts 90° turns by about 2.6°, and 88.9 mm
+  under-predicts 180° turns by about 5.2°. Data and analysis:
+  `ass1-odometry-czh/data/rotation_valid_all.csv` and
+  `ass1-odometry-czh/analysis/make_figures.py`. Version 2 was also calibrated
+  with in-place turns of about 180°, so the same caution may apply.
 
 ## Suggested check
 
@@ -137,6 +136,7 @@ close to 6.28.
 
 | Date | Change |
 |---|---|
+| 2026-11-24 | v1 final data: effective B is 86.3 mm for 180° turns and 88.9 mm for 90° turns (p = 0.0001); the pilot's direction difference did not replicate (see Known limitations) |
 | 2026-11-23 | v1 held-back check: 180° turns agree with B = 86.0 mm, 90° turns suggest an effective B of about 89 mm (see Known limitations) |
 | 2026-11-17 | v2: switched the default to FallingFrost's car (r = 16.23 mm, B = 84.8 mm); v1 values retained for reference |
 | 2026-11-16 | v1: calibrated r = 16.21 mm and B = 86.0 mm added to robot and twin, with switches (default: calibrated) |
