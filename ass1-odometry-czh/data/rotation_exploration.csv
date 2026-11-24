@@ -1,0 +1,13 @@
+date,time,file,set,direction,turn_deg,status,front_end_deg,back_end_deg,actual_deg,front_back_gap_deg,odometry_deg_B90,B_eff_mm,motion_time_s,left_plus_right_counts,odom_centre_shift_mm,left_wheel_lag_s,note
+20261116,154602,rotation_trial003_+3.1416_20261116-154602.csv,exploration,CCW,180,valid,172.0,355.0,173.5,-3.0,170.83,88.62,1.62,0,9.5,0.24,"16 Nov afternoon, first B calibration (CCW 180)"
+20261116,154801,rotation_trial004_+3.1416_20261116-154801.csv,exploration,CCW,180,valid,173.0,357.0,175.0,-4.0,170.11,87.48,1.81,2,11.9,0.29,"16 Nov afternoon, first B calibration (CCW 180)"
+20261116,160315,rotation_trial005_+3.1416_20261116-160315.csv,exploration,CCW,180,valid,176.0,355.0,175.5,1.0,171.01,87.7,1.64,-1,12.9,0.23,"16 Nov afternoon, first B calibration (CCW 180)"
+20261116,160427,rotation_trial006_+3.1416_20261116-160427.csv,exploration,CCW,180,valid,174.0,357.0,175.5,-3.0,170.29,87.33,1.86,1,11.4,0.33,"16 Nov afternoon, first B calibration (CCW 180)"
+20261116,160547,rotation_trial007_+3.1416_20261116-160547.csv,exploration,CCW,180,valid,178.0,359.0,178.5,-1.0,170.47,85.95,2.26,0,19.5,0.28,"16 Nov afternoon, first B calibration (CCW 180)"
+20261116,192545,rotation_trial003_-3.1416_20261116-192545.csv,exploration,CW,180,valid,177.0,355.0,-184.0,2.0,-170.65,83.47,1.37,1,4.4,-0.01,"16 Nov evening, first B calibration (CW 180); different session from CCW"
+20261116,192953,rotation_trial001_-3.1416_20261116-192953.csv,exploration,CW,180,valid,178.0,2.0,-180.0,-4.0,-169.57,84.78,1.99,-1,5.8,0.34,"16 Nov evening, first B calibration (CW 180); different session from CCW"
+20261116,193127,rotation_trial002_-3.1416_20261116-193127.csv,exploration,CW,180,valid,169.0,358.0,-186.5,-9.0,-171.74,82.88,1.72,-1,3.6,0.06,"16 Nov evening, first B calibration (CW 180); different session from CCW"
+20261116,193341,rotation_trial004_-3.1416_20261116-193341.csv,exploration,CW,180,valid,176.0,5.0,-179.5,-9.0,-171.01,85.74,1.49,-1,7.9,0.22,"16 Nov evening, first B calibration (CW 180); different session from CCW"
+20261116,193452,rotation_trial005_-3.1416_20261116-193452.csv,exploration,CW,180,valid,177.0,6.0,-178.5,-9.0,-171.01,86.22,1.5,1,6.1,0.2,"16 Nov evening, first B calibration (CW 180); different session from CCW"
+20261123,045801,rotation_trial003_+3.1416_20261123-045801.csv,exploration,CCW,180,valid,178.0,359.0,178.5,-1.0,170.83,86.13,1.45,2,10.9,0.15,23 Nov check of the 16 Nov estimate (CCW 180)
+20261123,050122,rotation_trial001_-3.1416_20261123-050122.csv,exploration,CW,180,valid,178.0,1.0,-180.5,-3.0,-170.65,85.09,2.35,-3,6.8,0.23,23 Nov check of the 16 Nov estimate (CW 180)

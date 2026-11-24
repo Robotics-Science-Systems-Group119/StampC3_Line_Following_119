@@ -1,0 +1,16 @@
+date,time,file,direction,turn_deg,reason
+20261116,154317,rotation_trial001_+3.1416_20261116-154317.csv,CCW,180,robot touched during the turn (experimenter note: 碰到了); turn took 7.5 s
+20261116,154525,rotation_trial002_+3.1416_20261116-154525.csv,CCW,180,robot touched during the turn (experimenter note: 碰到了); turn took 7.3 s
+20261116,192427,rotation_trial001_-3.1416_20261116-192427.csv,CW,180,motion helper timed out; robot turned only about 11 deg
+20261116,192455,rotation_trial002_-3.1416_20261116-192455.csv,CW,180,marked excluded by experimenter; turn took 7.3 s and odometry centre moved up to 40 mm
+20261116,193320,rotation_trial003_-3.1416_20261116-193320.csv,CW,180,no end-angle reading recorded (turn also took 5.8 s)
+20261123,042051,rotation_trial001_+1.5708_20261123-042051.csv,CCW,90,marked 不计 by experimenter; turn took 6.5 s and centre moved up to 33 mm
+20261123,042326,rotation_trial001_-1.5708_20261123-042326.csv,CW,90,"end reading entered incorrectly (front 85 for a clockwise turn, back missing); repeated"
+20261123,044719,rotation_trial001_+1.5708_20261123-044719.csv,CCW,90,back-end reading missing (front only); not comparable with two-end readings
+20261123,045658,rotation_trial001_+3.1416_20261123-045658.csv,CCW,180,no end-angle reading recorded (turn also took 3.5 s)
+20261123,045737,rotation_trial002_+3.1416_20261123-045737.csv,CCW,180,"motion helper timed out; left wheel did not turn, robot turned about 86 deg"
+20261124,022021,rotation_trial002_+3.1416_20261124-022021.csv,CCW,180,"robot turned counter-clockwise (command +180, encoders L-/R+) but end readings were taken as if clockwise; reading procedure differs"
+20261124,022102,rotation_trial004_+3.1416_20261124-022102.csv,CCW,180,"robot turned counter-clockwise (command +180, encoders L-/R+) but end readings were taken as if clockwise; reading procedure differs"
+20261124,022143,rotation_trial006_+3.1416_20261124-022143.csv,CCW,180,"robot turned counter-clockwise (command +180, encoders L-/R+) but end readings were taken as if clockwise; reading procedure differs"
+20261124,022229,rotation_trial008_+3.1416_20261124-022229.csv,CCW,180,"robot turned counter-clockwise (command +180, encoders L-/R+) but end readings were taken as if clockwise; reading procedure differs"
+20261124,022326,rotation_trial010_+3.1416_20261124-022326.csv,CCW,180,"robot turned counter-clockwise (command +180, encoders L-/R+) but end readings were taken as if clockwise; reading procedure differs"
