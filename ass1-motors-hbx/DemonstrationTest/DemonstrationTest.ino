@@ -3,7 +3,9 @@
 #include "RobotWifiAP.h"
 
 /** @brief WiFi access-point and TCP server used for optional telemetry. */
-RobotWifiAP_c server("StampC3-hbx", "422588723", 80);
+// Local AP credentials are intentionally not committed. Fill in your own
+// password before flashing.
+RobotWifiAP_c server("StampC3-hbx", "CHANGE_ME", 80);
 
 #include "Robot.h"
 #include "RobotIMU.h"
@@ -50,3 +52,4 @@ void loop() {
   // Develop controller routines in Controller.cpp; edit parameters in Controller.h.
   controller.update(robot, server);
 }
+
