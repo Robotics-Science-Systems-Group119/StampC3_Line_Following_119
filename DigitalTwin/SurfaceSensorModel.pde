@@ -7,10 +7,11 @@ class RobotSurface_c {
  * @brief Aliiiaowo's channel-specific response and noise model.
  * @details Local coordinates are in mm in the robot frame. The source image
  * is treated as 1 pixel per mm, centred on its configured world offset, with
- * image y inverted relative to world y. The measured white reference and
- * within-placement noise and optional persistent run bias are applied to
- * the point-sampling input. Run bias represents observed repositioning variation.
- * The grey-response span remains a hypothesis; see SurfaceSensorCalibration.
+ * image y inverted relative to world y. Modes 0-3 use a point sample; mode 4
+ * averages a disc of the measured spatial footprint before applying the same
+ * white reference, noise and run bias. Run bias represents observed
+ * repositioning variation. The grey-response span remains a hypothesis; see
+ * SurfaceSensorCalibration.
  */
 class SurfaceSensorModel_c {
   String name;
@@ -33,7 +34,7 @@ class SurfaceSensorModel_c {
     java.util.Random placementNoise = new java.util.Random(
       SurfaceSensorCalibration_c.NOISE_SEED ^ 0x5DEECE66DL ^ (104729L * channelIndex));
     placementBias = (float) placementNoise.nextGaussian()
-      * SurfaceSensorCalibration_c.BETWEEN_PLACEMENT_SD_US[channelIndex];
+      * SurfaceSensorCalibration_c.betweenPlacementSd(channelIndex);
     localX = radiusMm * cos(radians(angleDegrees));
     localY = radiusMm * sin(radians(angleDegrees));
   }
@@ -50,23 +51,68 @@ class SurfaceSensorModel_c {
    */
   float sample(PImage image, float surfaceOffsetX, float surfaceOffsetY,
     float robotX, float robotY, float robotTheta) {
-    float ideal = sampleIdeal(image, surfaceOffsetX, surfaceOffsetY,
-      robotX, robotY, robotTheta);
+    float ideal;
+    if (SurfaceSensorCalibration_c.MODEL_MODE == SurfaceSensorCalibration_c.MODEL_MEASURED_FOOTPRINT) {
+      ideal = sampleFootprint(image, surfaceOffsetX, surfaceOffsetY,
+        robotX, robotY, robotTheta);
+    } else {
+      ideal = sampleIdeal(image, surfaceOffsetX, surfaceOffsetY,
+        robotX, robotY, robotTheta);
+    }
     // Mode 0 is the unmodified ideal output, including outside-image samples.
     if (SurfaceSensorCalibration_c.MODEL_MODE == SurfaceSensorCalibration_c.MODEL_IDEAL) {
       return ideal;
     }
-    float value = ideal + SurfaceSensorCalibration_c.WHITE_REFERENCE_US[channelIndex]
+    float value = ideal + SurfaceSensorCalibration_c.whiteReference(channelIndex)
       - SurfaceSensorCalibration_c.IDEAL_WHITE_US;
-    if (SurfaceSensorCalibration_c.MODEL_MODE == SurfaceSensorCalibration_c.MODEL_HIERARCHICAL) {
+    if (SurfaceSensorCalibration_c.MODEL_MODE == SurfaceSensorCalibration_c.MODEL_HIERARCHICAL
+      || SurfaceSensorCalibration_c.MODEL_MODE == SurfaceSensorCalibration_c.MODEL_MEASURED_FOOTPRINT) {
       value += placementBias;
     }
     if (SurfaceSensorCalibration_c.MODEL_MODE >= SurfaceSensorCalibration_c.MODEL_WHITE_OFFSET_NOISE) {
       value += (float) channelNoise.nextGaussian()
-        * SurfaceSensorCalibration_c.WITHIN_SD_US[channelIndex];
+        * SurfaceSensorCalibration_c.withinSd(channelIndex);
     }
     // No upper saturation value has been calibrated. Do not invent one.
     return max(0.0, value);
+  }
+
+  /**
+   * @brief Area average over the measured spatial footprint (mode 4).
+   * @details A disc of diameter FOOTPRINT_MM is averaged in image pixels
+   * (1 px = 1 mm). Pixels outside the image are skipped; a footprint wholly
+   * outside returns the same ideal white value as the point sampler. The disc
+   * is rotation-invariant, so no orientation term is needed.
+   */
+  float sampleFootprint(PImage image, float surfaceOffsetX, float surfaceOffsetY,
+    float robotX, float robotY, float robotTheta) {
+    float worldX = robotX + localX * cos(robotTheta) - localY * sin(robotTheta);
+    float worldY = robotY + localX * sin(robotTheta) + localY * cos(robotTheta);
+    int pixelX = floor(image.width / 2.0 + worldX - surfaceOffsetX);
+    int pixelY = floor(image.height / 2.0 - worldY + surfaceOffsetY);
+    if (pixelX < 0 || pixelX >= image.width || pixelY < 0 || pixelY >= image.height) {
+      return 400;
+    }
+    float radius = SurfaceSensorCalibration_c.footprintMm() / 2.0;
+    if (radius <= 0.0) {
+      return sampleIdeal(image, surfaceOffsetX, surfaceOffsetY,
+        robotX, robotY, robotTheta);
+    }
+    int r = ceil(radius);
+    float sum = 0.0;
+    int count = 0;
+    for (int dy = -r; dy <= r; dy++) {
+      for (int dx = -r; dx <= r; dx++) {
+        if (dx * dx + dy * dy > radius * radius) continue;
+        int px = pixelX + dx;
+        int py = pixelY + dy;
+        if (px < 0 || px >= image.width || py < 0 || py >= image.height) continue;
+        sum += brightness(image.get(px, py));
+        count++;
+      }
+    }
+    if (count == 0) return 400;
+    return map(sum / count, 0, 255, 2000, 400);
   }
 
   /** Original ideal point sampler retained as the controlled reference. */
@@ -88,7 +134,8 @@ class SurfaceSensorModel_c {
   void draw(float reading) {
     pushStyle();
     float white = SurfaceSensorCalibration_c.whiteReference(channelIndex);
-    fill(constrain(map(reading, white, white + 1600.0, 220, 20), 20, 220));
+    fill(constrain(map(reading, white, white + SurfaceSensorCalibration_c.NOMINAL_SPAN_US,
+      220, 20), 20, 220));
     stroke(20);
     rectMode(CENTER);
     rect(localX, localY, 3, 3);

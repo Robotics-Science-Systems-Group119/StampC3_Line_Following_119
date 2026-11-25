@@ -3,7 +3,14 @@
 #include "RobotWifiAP.h"
 
 /** @brief WiFi access-point and TCP server used for optional telemetry. */
-RobotWifiAP_c server("myAP", "myPassword", 80);
+#if __has_include("Secrets.h")
+#include "Secrets.h"
+#else
+#define STAMPC3_WIFI_SSID "StampC3-hbx"
+#define STAMPC3_WIFI_PASSWORD "CHANGE_ME"
+#endif
+
+RobotWifiAP_c server(STAMPC3_WIFI_SSID, STAMPC3_WIFI_PASSWORD, 80);
 
 #include "Robot.h"
 #include "RobotIMU.h"
@@ -53,3 +60,5 @@ void loop() {
   controller.update(robot, server);
 
 }
+
+

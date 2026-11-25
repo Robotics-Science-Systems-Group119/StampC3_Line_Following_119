@@ -1,0 +1,6 @@
+# Invalid/partial attempts retained locally only.
+data_discarded/
+
+# Headless Processing build output.
+modeAB/build/
+modeAB/build_*/

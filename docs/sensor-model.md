@@ -8,7 +8,9 @@ controller constants, initial pose and A3 map fixed.
 ## Implementation
 
 - `DigitalTwin/SurfaceSensorCalibration.pde`: mode 0 ideal; mode 1 measured white offsets;
-  mode 2 offsets + fast noise; mode 3 (default) also draws one persistent offset per channel/run.
+  mode 2 offsets + fast noise; mode 3 also draws one persistent offset per channel/run.
+  Mode 3 is Aliiiaowo's original default and is retained for reproducing the
+  36-run evidence; the team default is now mode 4 (below).
 - `DigitalTwin/SurfaceSensorModel.pde`: applies the selected response in the actual sampling path.
 - `DigitalTwin/DigitalTwin.pde`: names the active sensor model in the window and console.
 - `DigitalTwin/Simulator.pde`: adds the green DN3 sampling-point trail and legend (`V` toggle).
@@ -17,6 +19,40 @@ The white-response data are from three independent placements on 2026-11-05.
 The nominal grey-response span is retained as a hypothesis; black/saturation/footprint are not fitted.
 Persistent run variation and fast sample noise are independent Gaussian simplifications.
 The default seed is 11901 and each channel has reproducible streams.
+
+## Version 2 — FallingFrost measured footprint (2026-11-25)
+
+Mode 4 (`MODEL_MEASURED_FOOTPRINT`, now the team default) uses FallingFrost's
+measured white references and noise:
+
+| channel | white reference (us) | within-placement SD | between-placement SD |
+|---|---:|---:|---:|
+| DN1 | 760.0 | 15.8 | 42.9 |
+| DN2 | 455.5 | 10.5 | 41.2 |
+| DN3 | 645.0 | 11.8 | 65.1 |
+| DN4 | 596.0 | 10.8 | 58.8 |
+| DN5 | 872.0 | 12.1 | 41.2 |
+
+These come from three independent white placements on 2026-11-25. In mode 4 the
+sensor samples a **disc of diameter 15.6 mm** (1 px = 1 mm) before applying the
+white reference and noise; modes 0-3 remain point samples.
+
+The footprint is an exploratory continuous drag across the 1-14 mm strips:
+peak response vs width reaches `z = (peak - W) / (B - W) = 0.87` at 14 mm, with
+no plateau; the median `w/z` estimate is **15.6 mm**. Only DN4 was measured, one
+pass, hand-positioned; the same diameter is applied to all five channels as a
+first hypothesis. The controlled Exercise 07 strip scan remains future work.
+
+The grey/black span is still the nominal **1600 us** hypothesis: the saturation
+run did not reach a clean plateau, so no per-channel black end is fitted here.
+Modes 0-3 are unchanged; set `MODEL_MODE = MODEL_HIERARCHICAL` to reproduce the
+36-run evidence. New runs with mode 4 are not directly comparable with that
+table; record the active mode.
+
+Evidence: `work/sensor-calibration-hbx/data/offset_summary.md`,
+`saturation_combined_summary.md`, `drag_peak_summary.md`,
+`drag_peak_vs_width.png`. The drag is exploratory, not the controlled
+Exercise 07; real-vs-twin validation with this mode is still pending.
 
 ## Evidence and validation
 

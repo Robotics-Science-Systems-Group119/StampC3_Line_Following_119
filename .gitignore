@@ -14,6 +14,9 @@ Thumbs.db
 __pycache__/
 *.pyc
 
+# Local WiFi credentials; StampC3_Template.ino falls back to a placeholder.
+StampC3_Template/Secrets.h
+
 # 数据里那个被 Excel 改坏的原件——留证用，不进仓库
 _损坏备份/
 

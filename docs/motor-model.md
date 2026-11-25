@@ -23,7 +23,7 @@ The default startup log prints `MotorsModel mode: measured_hysteresis`.
 
 ## Thresholds
 
-Starts from rest, 3-G (loaded, single wheel, desk, n = 5):
+Starts from rest, 3-G (loaded, single wheel, A3 paper, n = 5):
 
 | Wheel/direction | Start PWM |
 |---|---:|
@@ -100,10 +100,12 @@ WiFi password), the capture, the analysis and the results. Raw data:
   (16.23 / 84.8 mm). The archived 30 s A/B numbers in this folder used the course
   16.0 / 90.0 mm; set `OdometryCalibration_c.USE_CALIBRATED = false` to reproduce
   them. See `docs/odometry-model.md`.
-- The 25-35 table rows are single-wheel, desk, continued-motion data; 40-200 are
-  the double-wheel 4-G sweep. They agree within a few percent at 40 but are not
-  the same load case.
-- Nothing has been checked on A3 paper or in straight-line line following yet.
+- The 25-35 table rows are single-wheel, A3 paper, continued-motion data;
+  40-200 are the double-wheel opposite-pair 4-G sweep on A3 paper. They agree
+  within a few percent at 40 but are not the same load case.
+- Straight-line forward-differential line following (both wheels forward, one
+  near 40-45 PWM) is not covered by the rotation tests; the inner-wheel
+  start/restart in that configuration remains unmodelled.
 - The model is steady-state; the measured S/tau transient is not included.
 - The real right-forward PWM 25 continued in 3/5 trials; the deterministic model
   uses the 5/5 threshold 30.

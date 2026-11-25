@@ -181,17 +181,20 @@ Colab 存档（练习 02–07 的执行版 notebook + 输出图）：
 
 ---
 
-## Phase 2 — 表面反射传感器模型（Aliiiaowo）
+## Phase 2 — 表面反射传感器模型（Aliiiaowo 原始 + FallingFrost footprint）
 
-已完成传感器代码接入、固定步长仿真、实际 Processing 窗口运行与证据整理。
-根目录 `DigitalTwin/SurfaceSensorCalibration.pde` 默认选择 `MODEL_HIERARCHICAL`：
-逐通道白底参考 + 短时噪声 + 每次运行保持不变的摆放偏移。
-`MODEL_IDEAL`、`MODEL_WHITE_OFFSET`、`MODEL_WHITE_OFFSET_NOISE` 用于分离模型效应。
+Aliiiaowo 完成了传感器代码接入、固定步长仿真、实际 Processing 窗口运行与证据整理。
+根目录 `DigitalTwin/SurfaceSensorCalibration.pde` 现在默认选择
+**`MODEL_MEASURED_FOOTPRINT`（mode 4，FallingFrost 的车）**：实测逐通道白底/噪声 +
+**15.6 mm 空间足迹**（disc average）。Aliiiaowo 的 `MODEL_HIERARCHICAL`（mode 3）等
+0–3 档保留，用于复现他的 36 次仿真与 A/B；mode 0 仍是课程理想参照。
 同一张小组 A3 地图、电机迟滞与标定里程计、原控制器保持一致。
 
-- [模型说明与集成入口](docs/sensor-model.md)
-- [完整代码、复现流程与实测参数来源](phase2-sensors-aliiiaowo/README.md)
-- [36 次仿真、圈时/速度/偏差与原始 CSV](phase2-sensors-aliiiaowo/analysis/results.md)
+- [模型说明、mode 4 参数与局限](docs/sensor-model.md)
+- [FallingFrost 传感器标定数据（offset / saturation / footprint）](work/sensor-calibration-hbx/README.md)
+- [峰值 vs 条宽（探索性 drag）](work/sensor-calibration-hbx/data/drag_peak_vs_width.png)
+- [完整代码、复现流程与实测参数来源（Aliiiaowo）](phase2-sensors-aliiiaowo/README.md)
+- [36 次仿真、圈时/速度/偏差与原始 CSV（mode 3）](phase2-sensors-aliiiaowo/analysis/results.md)
 - [实际 Processing 30 秒截图与连续记录](phase2-sensors-aliiiaowo/evidence/final-visual-run/visual-run-manifest.json)
 - [为什么左下角蓝线内切，以及 24 组控制参数优化对照](phase2-sensors-aliiiaowo/corner-check/README.md)
 - [三次白底摆放的留出验证与 GitHub 数据核查](phase2-sensors-aliiiaowo/measurement-validation/data-review.md)
@@ -200,7 +203,9 @@ Colab 存档（练习 02–07 的执行版 notebook + 输出图）：
 因此蓝线在直角处内切不能直接当作传感器误差。控制参数对照未找到同时满足
 车体偏差和速度约束的更优组合，保留了原主控制器。
 
-当前白端与变化幅度有静态实测依据，黑端/灰度响应跨度仍为假设。
+当前白端、噪声和 15.6 mm 足迹有实测依据（FallingFrost 车）；黑端/灰度跨度仍为假设。
+足迹是探索性连续拖动，只测了 DN4；受控 Exercise 07 和 mode 4 的真机对照仍待做。
+36 次仿真表使用 mode 3，新默认 mode 4 不能直接混用。
 最新 main 已有电机和里程计数据，正式真机循迹圈时/轨迹对照仍需独立实验记录；
 本次不把仿真数据或静态白底验证称作动态真机验证。
 
