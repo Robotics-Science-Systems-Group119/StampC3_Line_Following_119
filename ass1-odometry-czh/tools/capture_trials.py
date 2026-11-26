@@ -4,6 +4,7 @@
 Usage (Terminal):
     python3 ~/Documents/Arduino/OdometryTests/tools/capture_trials.py --role calibration
     python3 ~/Documents/Arduino/OdometryTests/tools/capture_trials.py --role calibration --angle 180
+    python3 ~/Documents/Arduino/OdometryTests/tools/capture_trials.py --role holdout --angle 360 --alternate
 Stop with Ctrl+C. Close the Arduino IDE Serial Monitor first.
 """
 
@@ -52,6 +53,7 @@ def parse_args():
     parser.add_argument("--surface", default="A3 test sheet on desk")
     parser.add_argument("--out", default=str(Path(__file__).resolve().parent.parent / "data"))
     parser.add_argument("--angle", type=float, help="rotation command in degrees, + = anticlockwise")
+    parser.add_argument("--alternate", action="store_true", help="flip the rotation direction after every trial")
     return parser.parse_args()
 
 
@@ -205,9 +207,10 @@ def main():
     lines = queue.Queue()
     threading.Thread(target=reader, args=(ser, lines), daemon=True).start()
     print(f"已连接 {port}，数据保存到 {out_dir}（role = {args.role}）")
-    if args.angle is not None:
+    angle = args.angle
+    if angle is not None:
         time.sleep(2.0)
-        send_angle(ser, args.angle)
+        send_angle(ser, angle)
         print(f"命令角度设为 {args.angle:+g}°（正 = 逆时针）。每次开始前：直条前端对准 0°，后端对准 180°。")
     print("按小车上的按钮开始一次试验；Ctrl+C 退出。\n")
 
@@ -224,8 +227,12 @@ def main():
             elif line.startswith("# trial_end") and in_trial:
                 in_trial = False
                 finish_trial(header, rows, line[2:].split(","), args, out_dir, summary_path)
-                if args.angle is not None:
-                    send_angle(ser, args.angle)
+                if angle is not None:
+                    # Flip the direction for the next trial when alternating
+                    if args.alternate:
+                        angle = -angle
+                        print(f"下一次方向：{'逆时针' if angle > 0 else '顺时针'}（{angle:+g}°）\n")
+                    send_angle(ser, angle)
             elif in_trial:
                 fields = line.split(",")
                 if len(fields) == 9:
