@@ -98,6 +98,31 @@ so reproducing v1 requires editing the constants back.
 - The rotation test fixes the ratio r/B (0.1885). If r is changed later, scale
   B with it.
 
+## Line-following check — Version 1 (ZiHeng's car, 2026-11-26)
+
+- **Closed laps.** After one full anticlockwise lap the robot is back on the same
+straight, so its true heading has changed by exactly 360° whatever the track
+shape, and the outer (right) wheel has travelled 2πB further than the left:
+B_lap = r (n_R − n_L per lap) / N, with no angle to read. Laps are found from the
+two straights of the track (the mean of n_R − n_L along each straight) and checked
+against Enter marks at START. Two runs, 14 laps: **B_lap = 84.72 mm** (runs 84.72
+and 84.73 mm, per-lap SD 0.1–0.2 mm; Enter marks 84.76 mm), with r = 16.21 mm.
+- **Why it is smaller than the in-place values.** In-place turns gave 88.9 mm at
+90° and 86.3 mm at 180°. A fixed heading loss at each in-place start and stop,
+B(θ) = B*(1 + δ/θ), fits both (B* = 83.7 mm, δ = 5.5°) and predicted 85.0 mm
+(95% interval 84.4–85.7) for 360° in-place turns before they were run. Ten
+alternating 360° turns gave **84.90 mm** (84.74–85.06): inside the prediction and
+0.18 mm from the lap value. Fitted to all three sizes: B* = 83.5 mm, δ = 5.9°.
+- **Heading error per real lap** for a twin using B = 90 / 88.9 / 86.3 / 84.7 mm:
+−21.1° / −16.9° / −6.6° / 0°.
+- On this car the B that line following needs is about 1.6 mm below an in-place
+180° calibration. Version 2 (84.8 mm) also comes from in-place 180° turns, so a
+lap test on FallingFrost's car would give its line-following value
+(`ass1-odometry-czh/firmware/LapTest/`, `tools/lap_capture.py`,
+`analysis/lap_analysis.py`).
+- Data and method: `ass1-odometry-czh/README.md`, `data/lap_test_summary.csv`,
+`data/rotation_check_360.csv` and `data/prediction_360.md`.
+
 ## Known limitations
 
 - Version 2 values are for FallingFrost's car; do not mix them with Version 1's
@@ -113,8 +138,10 @@ so reproducing v1 requires editing the constants back.
   different sessions (afternoon and evening). Repeated with both directions in
   one session on 2026-11-24, they agreed (86.5 vs 86.2 mm, p = 0.34), so no
   direction term is needed.
-- B comes from in-place turns with the motion helper. Line following turns
-  while moving; whether the in-place value holds there has not been tested yet.
+- B comes from in-place turns with the motion helper, while line following turns
+mostly while moving. On ZiHeng's car the B that line following needs is 1.6 mm
+smaller than the in-place 180° value (see the line-following check above).
+Version 2 was also calibrated with in-place turns of about 180°.
 - Version 1 final data (2026-11-23 and 11-24, same car and sheet, five turns per
   direction at each size): the effective B is 86.3 mm for 180° turns (95% CI
   86.0–86.6) but 88.9 mm for 90° turns (87.9–89.9), a difference of 2.6 mm
@@ -127,15 +154,16 @@ so reproducing v1 requires editing the constants back.
 
 ## Suggested check
 
-Run the real robot for one full lap of the track and compare the change in
-`theta` from start to finish with 2π (6.28 rad). With the course defaults the
-expected reading is about 5.8–6.0 rad; with the calibrated values it should be
-close to 6.28.
+Done for Version 1 on 2026-11-26 (see the line-following check): with B = 86.3 mm
+the odometry read 353.4° for each real lap, with 84.7 mm it read 360°. For
+Version 2, run the lap test on FallingFrost's car and use
+B_lap = r (n_R − n_L per lap) / N with r = 16.23 mm.
 
 ## Change log
 
 | Date | Change |
 |---|---|
+| 2026-11-26 | v1 line-following check: closed laps give B_lap = 84.7 mm (two runs, 14 laps) and in-place 360° turns 84.9 mm, as predicted beforehand; on this car in-place 180° calibration overestimates the line-following B by 1.6 mm |
 | 2026-11-24 | v1 final data: effective B is 86.3 mm for 180° turns and 88.9 mm for 90° turns (p = 0.0001); the pilot's direction difference did not replicate (see Known limitations) |
 | 2026-11-23 | v1 held-back check: 180° turns agree with B = 86.0 mm, 90° turns suggest an effective B of about 89 mm (see Known limitations) |
 | 2026-11-17 | v2: switched the default to FallingFrost's car (r = 16.23 mm, B = 84.8 mm); v1 values retained for reference |
