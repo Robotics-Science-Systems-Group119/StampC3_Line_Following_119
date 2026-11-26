@@ -1,0 +1,11 @@
+date,time,file,set,direction,turn_deg,status,front_end_deg,back_end_deg,actual_deg,front_back_gap_deg,odometry_deg_B90,B_eff_mm,motion_time_s,left_plus_right_counts,odom_centre_shift_mm,left_wheel_lag_s,note
+20261126,185403,rotation_trial001_+6.2832_20261126-185403.csv,check_360,CCW,360,valid,1.0,182.0,361.5,-1.0,340.76,84.84,3.42,1,18.8,0.01,"first trial after power-up: wheels started 7.0 s after the trial start (normal 1.0 s); the turn itself was normal, kept (same rule as the 24 Nov run 02:19:54)"
+20261126,185427,rotation_trial002_-6.2832_20261126-185427.csv,check_360,CW,360,valid,358.0,177.0,-362.5,1.0,-340.94,84.65,2.69,-4,15.6,0.0,
+20261126,185452,rotation_trial003_+6.2832_20261126-185452.csv,check_360,CCW,360,valid,0.0,181.0,360.5,-1.0,342.03,85.39,3.48,2,20.8,0.0,
+20261126,185510,rotation_trial004_-6.2832_20261126-185510.csv,check_360,CW,360,valid,359.0,179.0,-361.0,0.0,-340.94,85.0,2.65,-2,14.3,0.01,
+20261126,185535,rotation_trial005_+6.2832_20261126-185535.csv,check_360,CCW,360,valid,3.0,182.0,362.5,1.0,341.66,84.83,3.16,0,19.7,0.0,"one encoder count on each wheel during the still pre-roll (button press); turn started on time, kept"
+20261126,185557,rotation_trial006_-6.2832_20261126-185557.csv,check_360,CW,360,valid,357.0,178.0,-362.5,-1.0,-340.76,84.6,2.67,-1,14.8,0.02,
+20261126,185612,rotation_trial007_+6.2832_20261126-185612.csv,check_360,CCW,360,valid,2.0,182.0,362.0,0.0,341.84,84.99,3.29,3,19.4,0.0,
+20261126,185628,rotation_trial008_-6.2832_20261126-185628.csv,check_360,CW,360,valid,359.0,178.0,-361.5,1.0,-340.94,84.88,2.68,-2,15.9,0.0,
+20261126,185644,rotation_trial009_+6.2832_20261126-185644.csv,check_360,CCW,360,valid,1.0,183.0,362.0,-2.0,340.94,84.76,3.35,0,18.1,0.0,
+20261126,185700,rotation_trial010_-6.2832_20261126-185700.csv,check_360,CW,360,valid,359.0,180.0,-360.5,-1.0,-340.76,85.07,2.63,-5,15.2,0.0,
