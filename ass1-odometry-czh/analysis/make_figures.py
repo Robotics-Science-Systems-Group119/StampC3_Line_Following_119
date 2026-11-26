@@ -33,7 +33,7 @@ INK, INK2, MUTED, GRID, SHADE = "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#f0
 # Categorical colours in fixed order: 90 deg, 180 deg, 360 deg turns
 C90, C180, C360 = "#2a78d6", "#eb6834", "#1baf7a"
 MM = 1 / 25.4
-SIZE = (87.5 * MM, 47 * MM)
+SIZE = (87.5 * MM, 42 * MM)
 if any("Liberation Sans" in f.name for f in font_manager.fontManager.ttflist):
     plt.rcParams["font.family"] = "Liberation Sans"
 plt.rcParams.update({"font.size": 7, "axes.linewidth": 0.6, "axes.edgecolor": INK2,
@@ -105,6 +105,13 @@ p360 = 1.5 * s180 - 0.5 * s90
 pred_lo, pred_hi = np.percentile(p360, [2.5, 97.5])
 print(f"model: B* = {b_star:.2f} mm, delta = {delta:.2f} deg per turn; "
       f"predicted B(360) = {model(360):.2f} mm, 95% interval {pred_lo:.2f}-{pred_hi:.2f} (constant B: {m180:.2f})")
+
+# Reading bias that would be needed to make a constant B look like this
+th90, th180 = b90.actual_deg.abs().mean(), b180.actual_deg.abs().mean()
+for bias in np.arange(-8, 0.01, 0.1):
+    if (th180 + bias) / th180 * th90 / (th90 + bias) <= m90 / m180:
+        print(f"a constant reading bias of {bias:.1f} deg would be needed to fake the 90/180 difference")
+        break
 
 # ---- stage 3: closed laps of the track ---------------------------------------------
 ok = laps[laps.status == "valid"]
@@ -192,7 +199,7 @@ xb = 0.55
 a1.hlines([lv[1], lv[2]], xb - 0.05, [pa.s1_mm[1] / 1000, pa.s1_mm[2] / 1000], colors=INK2, lw=0.5,
           linestyles=(0, (2, 1.5)), zorder=1)
 a1.annotate("", xy=(xb, lv[2]), xytext=(xb, lv[1]), arrowprops=dict(arrowstyle="<->", color=INK, lw=0.7))
-a1.text(xb - 0.07, (lv[1] + lv[2]) / 2, f"one lap:\n+{lv[2] - lv[1]:.0f} mm\n= 2πB", fontsize=5.8, color=INK,
+a1.text(xb - 0.07, (lv[1] + lv[2]) / 2, "one lap\n= 2πB", fontsize=5.8, color=INK,
         va="center", ha="right", linespacing=0.95)
 a1.set_xlim(-0.05, 2.8)
 a1.set_xlabel("Distance driven (m), first 3 of 8 laps", fontsize=6.4, color=INK, labelpad=1)
