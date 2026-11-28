@@ -1,0 +1,245 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage{lmodern}
+\usepackage{cw2026-paper}
+
+% A short, specific title: identify the behaviour and the investigation.
+\newcommand{\PaperTitle}{A concise title for your Digital Twin investigation}
+
+% Replace each placeholder with a seven-digit student number.
+% Add/remove entries to match the authors. Do not include names.
+\newcommand{\StudentNumbers}{[7-digit student ID]\quad
+  [7-digit student ID]\quad [7-digit student ID]\quad [7-digit student ID]}
+
+\begin{document}
+\PaperTitleBlock
+
+% Replace ALL instructional prose and captions with your own account.
+% The supplied scaffold occupies three A4 pages. Keep the finished paper within
+% three pages, including figures, references and evidence note. Retain readable
+% type and margins. Column breaks are editable starting points, not section limits.
+% Read README.md for figure replacement, full-width material and compilation.
+\begin{multicols*}{2}
+\raggedcolumns
+
+\section{Introduction}
+Provide one or two short paragraphs explaining the robot task and the context
+needed to understand this investigation. Identify the behaviour, important 
+aspects of the digital twin system, and explain why it matters. Keep the background
+focused on this investigation; a general history of robotics or things you tried
+but did not include is not necessary. A literature review is not required.  You 
+can choose provide citation/reference to an external source to support your argument, 
+or where it will assist you to communicate concisely.
+
+\PaperFigure[43mm]{}{Photograph or diagram of the experimental setup or scenario}
+  {Annotate the features needed to understand your investigation.}
+  {Replace with a caption explaining the setup or scenario and what the reader
+   should notice. Define any labels or symbols used in the image.}
+  {fig:setup}
+  
+Use Figure~\ref{fig:setup} to introduce the experimental setup or task scenario.
+Include a photograph or diagram identifying the robot, with starting configuration, 
+target, and relevant details. 
+
+Finish with a specific investigation question. State what the experiment will
+compare or establish and, where useful, give a prediction and its reasoning.
+Choose a question that can be responded to with a review of measurements.
+
+
+
+\section{Implementation}
+Explain the system that you tested, using Figure~\ref{fig:implementation} and
+a short account of the critical design choices that affect its behaviour. Select 
+one appropriate representation for your system.
+
+\PaperFigure[61mm]{}{State-transition diagram, flow-chart, or pseudocode}
+  {Show the logic of the implementation you evaluated.}
+  {Replace with a caption identifying the implemented behaviour and explaining
+   the notation needed to read the diagram or pseudocode.}
+  {fig:implementation}
+
+Explain consequential choices such as thresholds, gains, timing intervals,
+or recovery behaviour. Give their values and units where applicable, and say
+how they were selected. Distinguish supplied functionality from your changes.
+Refer to the submitted code for detail; the paper should explain the logic
+without reproducing a complete program listing.
+
+
+\section{Experimental method}
+\subsection*{Variables and conditions}
+Describe the test that answers the investigation question. Identify the robot
+configuration, environment, and starting conditions. Replace the guidance in
+Table~\ref{tab:variables} with your actual variables, values, and units; add
+rows if needed.
+
+\begin{minipage}{\linewidth}
+\captionof{table}{Experiment variables. Replace the guidance with the
+variables, tested values, and controls used in your investigation.}
+\label{tab:variables}
+\small
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}p{20mm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Type} & \textbf{Description for this experiment} \\
+\midrule
+Independent & What you deliberately change or compare. State the tested
+values, range, or categories, with units where applicable. \\
+\addlinespace[4pt]
+Dependent & What you observe or measure in response. State the quantity,
+units, and measurement source or instrument. \\
+\addlinespace[4pt]
+Controlled & What you keep consistent to make the comparison meaningful.
+State the settings or conditions and how you maintain or check them. \\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+
+Identify conditions that could vary despite these controls, such as battery
+state. Explain how you monitored them or reduced their influence. For an
+observational study, distinguish compared conditions from deliberate controls.
+
+\subsection*{Metrics}
+Define how measurements become performance metrics. Recorded position might
+be a dependent variable; final distance from the target might be a metric.
+Give each metric's calculation, units, and interpretation. Define all symbols
+in any equation. Choose metrics that answer your question and reveal tradeoffs.
+Discuss any potential limitations of the metrics adopted.
+
+Define success, failure, and anything intermediate. Explain how failed or 
+incomplete trials enter the analysis. 
+
+\subsection*{Procedure and analysis}
+Describe one trial from initialisation to stopping: what is reset, how data
+are captured, and the sampling interval. State repeats per condition and trial
+order. Give enough detail for another team to repeat the experiment.
+
+\section{Results}
+Present the evidence that answers the investigation question. Try to use the 
+first two plots for complementary findings and include the optional third 
+when it adds useful evidence. Figures should help you to communicate: refer 
+to each figure in the text and explain its main finding, what the reader 
+should observe and understand.
+
+\PaperFigure[76mm]{}{Plot 1: principal experimental result}
+  {Insert your measured results.\par Label axes and units; identify conditions.}
+  {Replace with a caption identifying the measured quantities, experimental
+   conditions, number of trials, and meaning of points, lines, or error bars.}
+  {fig:result-one}
+
+Describe the principal pattern in Figure~\ref{fig:result-one}. Quantify the
+size of a difference, trend, or error rather than calling the result simply
+``better'' or ``accurate''. State the conditions under which it was observed
+and identify any comparison or baseline used. 
+
+Report the spread of repeated observations as well as an average where
+appropriate. State what error bars or bands represent: for example, variation
+between trials or uncertainty in an estimated mean. If the number of trials
+is small, showing the individual observations can help readers judge how
+consistent the result is.
+
+Mention failures, incomplete trials, or unexpected observations that affect
+the finding. Report how many occurred and which conditions they occurred
+under. 
+
+\PaperFigure[76mm]{}{Plot 2: complementary evidence}
+  {Show a second metric, repeatability, or a model--measurement comparison.}
+  {Replace with a caption explaining the additional evidence, trial count,
+   and relevant conditions. Identify real-robot measurements and simulation
+   predictions separately if both appear.}
+  {fig:result-two}
+
+Explain how Figure~\ref{fig:result-two} extends or qualifies the first result.
+It might reveal a tradeoff between completion time and accuracy, variation
+between repeated trials, or disagreement between predicted and measured
+behaviour. Choose its purpose to suit the investigation; another view of the
+same data should add information.
+
+Use comparable conditions when comparing methods or models. State numerical
+differences with units and give enough information to judge their size
+against the observed variation. If the two plots use different trials or
+different subsets of trials, identify that distinction and explain it in the
+method.
+
+For a real-robot and simulation comparison, show where agreement is good and
+where discrepancies remain. End the results with the observations that matter
+most to the investigation question. Include a negative or inconclusive 
+finding if that is what the evidence shows. Reserve proposed mechanisms, 
+broader implications, and recommendations for the discussion.
+
+% OPTIONAL THIRD PLOT: delete this command and its paragraph if not needed.
+% Remove/move nearby \NextPaperColumn commands to reclaim the space.
+\PaperFigure[65mm]{}{Optional plot 3: further evidence}
+  {Include only if it strengthens or qualifies the answer to your question.}
+  {Replace with a caption explaining the additional check, condition, or
+   discrepancy shown here. Delete this figure if it adds no useful evidence.}
+  {fig:result-three}
+
+If Figure~\ref{fig:result-three} is included, explain what it contributes
+beyond the first two plots. For example, it could test a second operating
+condition or expose a limitation of the proposed explanation. 
+
+\section{Discussion and conclusion}
+\subsection*{Interpretation}
+Explain what the results mean for the investigation question. Connect your
+interpretation to specific observations and to the implementation choices
+described earlier. If you made a prediction, state whether the measurements
+support it, contradict it, or leave the question unresolved.
+
+Discuss a plausible explanation for the observed behaviour, identifying
+which parts are supported directly by measurements and which remain
+hypotheses. Consider an alternative explanation where it could change your
+conclusion. Avoid treating a plausible physical mechanism as the absolute
+truth simply because it fits one plot.
+
+Explain any practical trade-off revealed by the metrics. A change may improve
+one aspect of performance while worsening another. Relate the size and
+consistency of that change to the robot task, and explain what decision the
+evidence supports under the tested conditions.
+
+
+\subsection*{Limitations and next experiment}
+Identify the limitation that most affects confidence in your answer. Explain
+its likely consequence: it may increase variability, bias a comparison, or
+restrict the conditions to which the conclusion applies. Distinguish
+measurement uncertainty from trial-to-trial variation where relevant. A
+specific account is more useful than a list of generic sources of error.
+
+State what the investigation has not established. For example, testing one
+surface or starting configuration may leave performance elsewhere unknown.
+If measurements and simulation disagree, explain what the available evidence
+can and cannot tell you about the cause. Keep claims proportional to the
+range and number of trials conducted.
+
+Propose one next experiment that would resolve an important uncertainty or
+test the explanation. State what you would change or measure, what you would
+compare, and which outcome would make you reconsider the conclusion. Tie
+the proposal to a limitation identified above.
+
+\subsection*{Conclusion}
+Finish with one short paragraph that answers the investigation question
+directly. Give the strongest quantitative finding, explain its implication
+for the robot behaviour or model, and state the main condition or limitation
+on the answer. Do not introduce new results here. If the evidence is
+inconclusive, identify what remains unresolved.
+
+\newpage
+\section*{Evidence and sources}
+From the materials you are required to upload in support of your report
+submission, identify which files to review for original numeric measurements,
+the code used to capture them, and the analysis or plotting code needed to 
+reproduce the figures. Give actual file names. Identify specific elements of
+implementation code and any simulation configuration used in the comparison. 
+Keep the reasoning in the main paper.
+
+
+\section*{References}
+Cite external methods, relationships, or claims where they are used, and
+list the corresponding sources here in a compact, consistent format. Include
+enough information to locate each source. Remove this instructional text;
+do not invent references or leave example citations in the finished paper.
+References and the evidence note are excluded from the three-page limit.
+
+% For numbered citations, replace the References subsection and its prose
+% with a standard thebibliography environment and use \cite{key} in the text.
+\end{multicols*}
+\end{document}
