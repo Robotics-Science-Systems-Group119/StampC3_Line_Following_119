@@ -1,0 +1,164 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage{lmodern}
+\usepackage{cw2026-paper}
+
+% A short, specific title: identify the behaviour and the investigation.
+\newcommand{\PaperTitle}{Group 119: Comparing Line-Finding Performance Between Real Machines and Digital Twins}
+
+% Replace each placeholder with a seven-digit student number.
+% Add/remove entries to match the authors. Do not include names.
+\newcommand{\StudentNumbers}{[2696301]\quad
+  [7-digit student ID]\quad [7-digit student ID]\quad [7-digit student ID]}
+
+\begin{document}
+\PaperTitleBlock
+
+% Replace ALL instructional prose and captions with your own account.
+% The supplied scaffold occupies three A4 pages. Keep the finished paper within
+% three pages, including figures, references and evidence note. Retain readable
+% type and margins. Column breaks are editable starting points, not section limits.
+% Read README.md for figure replacement, full-width material and compilation.
+\begin{multicols*}{2}
+\raggedcolumns
+
+\section{Introduction}
+Our Group 119 StampC3 car uses five reflective sensors to track on a custom A3 black line track; The digital twin uses the same control logic, track map, and calibrated motor and odometer parameters. We mainly study whether the model can predict the progress and recovery of lost lines over the entire run. We mainly compare the results of five real machine runs under different sensor modes under PWM 45, within 30 seconds after startup.
+
+\PaperFigure[43mm]{setup.pdf}{}
+  {}
+  {A3 line-following track and START pose used in the real-robot and digital-twin trials.
+   The labelled centreline length is 888.4\,mm and defines one path-circumference equivalent.}
+  {fig:setup}
+  
+This article evaluates and predicts using the 30-second equivalent path length and cumulative line-following time. The equivalent path length is defined as the path length measured by the wheel encoder odometer divided by 888.4 mm; this metric measures the distance traveled and does not count the full laps that pass the start point repeatedly. The goal is to see, under the same A3 track, base PWM of 45, and a 30-second run, how much predictive error the current digital twin's sensor Mode 3 and Mode 4 have on the real machine's equivalent path length and cumulative line-following time.
+
+
+
+\section{Implementation}
+The experimental real machine firmware calls the group middleware with \texttt{robot.initialise("119")}; the control cycles on both ends are 10 ms. The central sensor DN3 determines the line at 1400~\(\mu\mathrm{s}\), and during normal line tracking, the left and right PWM are \(45\mp0.01(\mathrm{DN2}-\mathrm{DN4})\). When the line is lost, they are left \(-35\) and right \(+35\); it stops after continuously tracking the line for 5 s. Real machine telemetry comes roughly one line every 50 ms. Figure~\ref{fig:states} shows the actual control states.
+
+\PaperFigure[31mm]{figures/controller_states.pdf}{}
+  {}
+  {The diagram shows the shared state logic of the real machine and the simulated controller; the arrows indicate the triggering conditions. The code is based on \texttt{StampC3\_Template/Controller.h/.cpp} and \texttt{DigitalTwin/Controller.pde}.}
+  {fig:states}
+
+In the experiment, the simulation used motor mode 3 (with measured steady-state speed table and start/continue thresholds) and the odometer parameters of the real vehicle this time \(r=16.23\) mm, \(B=84.8\) mm. Sensor mode 3 uses separate-channel white background baseline, quick noise, and a fixed offset for each run, with point sampling; sensor mode 4 uses this vehicle's white background data and adds a circular spatial average with a diameter of 15.6 mm. The footprint diameter comes from DN4 single-channel exploratory dragging, and the model applies this value to all five sensors. The current default sensor mode is 4, and we set mode 3 as the control experiment setup. Simulation seeds are 11901–11905.
+
+
+\section{Experimental method}
+\subsection*{Variables and conditions}
+This experiment compares two sensor configurations of digital twins under the real machine and five sets of random seeds, taking the state 30 seconds after startup on the A3 track with a base PWM of 45.Table~\ref{tab:variables} shows the directly observed values and the consistent settings.
+
+\begin{minipage}{\linewidth}
+\captionof{table}{Experimental variables, observation sources, and control conditions. Real machines are independently repeated, while simulations use random seeds.}
+\label{tab:variables}
+\small
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}p{20mm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Type} & \textbf{Description for this experiment} \\
+\midrule
+Independent & Real machine tests 01–05; twin sensor modes 3 and 4, each using seeds 11901–11905. \\
+\addlinespace[4pt]
+Dependent & Encoder odometry pose (mm), DN3 readings \(\mu\mathrm{s}\)), motor commands,and simulation control state; based on this, two metrics are calculated. \\
+\addlinespace[4pt]
+Controlled & A3 track, Start point, PWM 45, 10 ms control cycle, 30s window, 1400\,\(\mu\mathrm{s}\) line detection threshold, and line-following \(-35/+35\) commands. \\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+
+Every time the real machine runs, power it off and return it to the starting point; in simulation, rebuild the vehicle and controller each time. Although uncontrollable conditions like battery voltage, lighting, and sensor height were not strictly controlled, these field conditions were not factored into numerical calibration, and the battery was kept fully charged for testing.
+
+\subsection*{Metrics}
+In this experiment, let the i-th odometry pose be \((x_i,y_i)\). The cumulative travel distance between adjacent poses normalized by the centerline perimeter of 888.4 mm is:
+\[
+P=\frac{\sum_{i=2}^{N}\sqrt{(x_i-x_{i-1})^2+(y_i-y_{i-1})^2}}{888.4\,\mathrm{mm}}.
+\]
+where \(N\) is the number of window samples. \(P\) is the equivalent path perimeter, not the number of complete laps passing through the starting point; the poses are from wheel encoder odometry. Let the line-tracking sample indicator be \(I_i\), then the cumulative line-tracking time \(T_{\mathrm S}=\Delta t\sum_{i=1}^{N}I_i\). For the physical robot, \(I_i=1\) is determined by DN3\(<1400\,\mu\mathrm{s}\), and left \(-35\), right \(+35\) PWM are checked sample by sample;For simulation, the judgment uses \(\texttt{controller\_mode=2}\); \(I_i=0\) for the rest samples. The two-end threshold proxy and the corresponding commands or states are consistent within these 15 windows; \(\Delta t\) is set to 0.05 s and 0.01 s respectively.
+
+ 
+\subsection*{Procedure and analysis}
+In the experiment, the real vehicle data collection script created 40-second logs for units 01--05; after pressing the button in the car to start, a 30-second segment was taken from the first sample where \texttt{signal=1}. Each analysis window had 600 rows, with the last sample at 29.965 seconds. In the simulation, mode 3 ran first, followed by mode 4; each mode used seeds 11901--11905, executing 3000 steps of 10 ms each time. Normal line following is labeled as FOLLOWING, and recovery after losing the line is labeled as the intermediate state SEARCHING; continuous line searching for 5 seconds switches to STOPPED. A full 30-second run without stopping is considered completed, while early stopping or a log shorter than 30 seconds is considered incomplete. In the experiment, all 15 windows were completed, and the line-following segments are included in the metrics. For each run, the mean and sample standard deviation of five results are calculated, comparing the difference between simulation mean and real vehicle mean, and observation points for each trial or seed are kept in the result charts.
+
+\section{Results}
+
+\PaperFigure[56mm]{figures/path_equivalent.pdf}{}
+  {}
+  {Path-circumference equivalents over 30 s on the A3 track at base PWM 45.
+   Indices 1--5 denote real trials 01--05 and twin seeds 11901--11905 for modes 3 and 4; lines connect same-group observations. The vertical axis is odometry path length divided by 888.4 mm.}
+  {fig:result-one}
+  
+Figure~\ref{fig:result-one} shows all 15 runs. Real machine path perimeter equivalent is \(3.16\pm0.09\), mode 3 is \(4.28\pm0.01\), and mode 4 is \(4.17\pm0.04\). Compared to the real machine average, simulation mode 3 is 1.12 higher and mode 4 is 1.02 higher in equivalent path length. All five real machine results are lower than all the simulation seeds.
+
+\PaperFigure[56mm]{figures/search_time.pdf}{}
+  {}
+  {Cumulative SEARCHING time in the same 15 runs over 30 s.
+   Real-robot time is inferred from DN3 below 1400 microseconds and checked against the recovery PWM command;
+   twin time is recorded directly from controller state. Indices 1--5 identify physical trials and simulation seeds as in Figure~\ref{fig:result-one}; the vertical axis is in seconds.}
+  {fig:result-two}
+
+Figure~\ref{fig:result-two} provides complementary state occupancy results. The real machine accumulated searching \(9.86\pm0.90\) s, accounting for 32.9\% of 30 s; In simulation mode, mode 3 was \(1.72\pm0.06\) s, and mode 4 was \(2.42\pm0.23\) s. Modes 3 and 4 underestimated by 8.14 s and 7.44 s, respectively. Mode 4 added 0.70 s line seeking compared to model 3, bringing the progress prediction closer to the real machine's perimeter equivalent of 0.10.
+
+Breaking it down by different states, the actual machine's FOLLOWING time is 20.14 s, with a path speed of 105.03 mm/s under the same state; in the simulation, for mode 3 these two data points are 28.28 s and 129.91 mm/s, and for mode 4 they are 27.58 s and 126.76 mm/s. It's pretty clear that under real conditions, both the proportion of tracking time and the speed during tracking for the actual machine are lower than the simulation results under the ideal model.
+
+% OPTIONAL THIRD PLOT: delete this command and its paragraph if not needed.
+% Remove/move nearby \NextPaperColumn commands to reclaim the space.
+\PaperFigure[65mm]{}{Optional plot 3: further evidence}
+  {Include only if it strengthens or qualifies the answer to your question.}
+  {Replace with a caption explaining the additional check, condition, or
+   discrepancy shown here. Delete this figure if it adds no useful evidence.}
+  {fig:result-three}
+
+If Figure~\ref{fig:result-three} is included, explain what it contributes
+beyond the first two plots. For example, it could test a second operating
+condition or expose a limitation of the proposed explanation. 
+
+% OPTIONAL THIRD PLOT: delete this command and its paragraph if not needed.
+% Remove/move nearby \NextPaperColumn commands to reclaim the space.
+
+\section{Discussion and conclusion}
+\subsection*{Interpretation}
+Figure~\ref{fig:result-one} and Figure~\ref{fig:result-two} together answer the research questions raised at the beginning of this paper. Under the conditions of the same A3 track, PWM 45 and 30 s, both Mode 3 and Mode 4 predict higher path progress and shorter cumulative line-tracking time than the physical robot. The path perimeter equivalent of the physical robot is \(3.16\pm0.09\), and the cumulative line-tracking time is \(9.86\pm0.90\) s; Mode 3 yields \(4.28\pm0.01\) and \(1.72\pm0.06\) s respectively, and Mode 4 yields \(4.17\pm0.04\) and \(2.42\pm0.23\) s respectively. There is no overlap between the five physical robot tests and ten simulation seeds on these two metrics.
+
+The wheel speed records of recovery actions in the experiment provide us with a mechanistic explanation: under the same line-tracking command of left wheel \(-35\) and right wheel \(+35\), the response of the left wheel of the physical robot differs significantly from the prediction of the motor model. The spatial response of the sensor also affects line loss and line re-detection. Comparisons among the existing modes and wheel speed records indicate that these two model discrepancies are related to the results, yet their individual contributions to the total error have not been separated independently. Mode 4 modifies both the white-background parameters and the spatial footprint; it reduces the path gap by approximately 0.10 perimeter equivalent and the line-tracking time gap by 0.70 s, while still overestimating the path by 1.02 perimeter equivalent and underestimating the line-tracking time by 7.44 s, respectively.
+
+\subsection*{Limitations and next experiment}
+The experiment still has certain limitations. The available data show that the physical robot spends approximately 7–8 s more on line tracking than the simulation, and the motion of the physical robot’s left wheel differs noticeably from the model under the same \(-35/+35\) recovery command. However, sensor response also affects when the robot loses the line and when it re-detects the line. Therefore, the existing tests can confirm the inconsistency between the left-wheel response of the existing model and that of the physical robot.
+
+In follow-up work, the \(-35/+35\) command can be repeatedly applied on the same A3 paper track to measure the left and right wheel speeds of the physical robot. Only these measurements are used to update the recovery motor model of the digital twin, while keeping sensor Mode 4, the controller and the track unchanged, followed by running five seeds. The gaps in path progress and line-tracking time before and after the update are compared against the physical robot. If both gaps decrease substantially, the explanation that “the recovery motor model is the main source of error” is supported; if not, the sensor response should be prioritized for inspection.
+
+\subsection*{Conclusion}
+In 119 small car setups under the same A3 track, basic PWM 45, and 30-second running conditions, this paper quantitatively compared the digital twin’s predictions of the actual vehicles’ full-track line-following performance. The path length equivalents for sensor modes 3 and 4 were 1.12 and 1.02 times higher than the real car, while the total line-following times were 8.14 s and 7.44 s shorter, respectively. Mode 4 narrowed both prediction gaps compared to mode 3, showing that changes in the sensor model have a measurable impact on the task results. Comparing five real-world repeats with five simulation seeds for each mode clarifies the predictive characteristics of the current model under these working conditions.
+
+\newpage
+\section*{Evidence and sources}
+\raggedright
+
+The source snapshot is Group 119 repository commit
+\href{https://github.com/Robotics-Science-Systems-Group119/StampC3_Line_Following_119/commit/3240c6474e935717f71527260ff8429792fb19fa}{\texttt{3240c6474e935717}\allowbreak\texttt{f71527260ff8429792fb19fa}}. The five physical trials are \path{work/real-baseline/real-trial01.csv} through \path{work/real-baseline/real-trial05.csv}; the ten twin runs are the mode 3 and mode 4 CSV files in \path{work/sensor-calibration-hbx/modeAB/results/}, with seeds 11901--11905 per mode. These recordings supply the original measurements for Figures~\ref{fig:result-one} and~\ref{fig:result-two}.
+
+Physical telemetry was captured by \path{work/real-baseline/run_trial.ps1}; 
+Twin telemetry by \path{work/sensor-calibration-hbx/modeAB/SensorABHarness/SensorABHarness.pde}. 
+The repository analyses are \path{work/real-baseline/analyze_real.py}, \path{work/real-baseline/analyze_searching.py}, and \path{work/sensor-calibration-hbx/tools/analyze_mode_ab.py}. 
+The report evidence package also contains \path{reproduce_figures.py} and its derived \path{metrics.csv}, which reproduce both plotted comparisons from those recordings.
+
+The physical controller is \path{StampC3_Template/Controller.h} and\path{StampC3_Template/Controller.cpp}; 
+The twin controller is \path{DigitalTwin/Controller.pde}. 
+Twin motor, sensor, and odometry settings are in \path{DigitalTwin/MotorsModel.pde}, \path{DigitalTwin/SurfaceSensorCalibration.pde},\path{DigitalTwin/SurfaceSensorModel.pde}, and \path{DigitalTwin/OdometryCalibration.pde}. 
+
+Figure~\ref{fig:setup} uses \path{setup.pdf} to show the A3 track and START pose; the track geometry is recorded in \path{DigitalTwin/data/line_track_A3.svg}. Figure~\ref{fig:states} uses \path{figures/controller_states.pdf} to show the transitions and commands specified in the physical and twin controller files named above.
+
+\section*{References}
+Cite external methods, relationships, or claims where they are used, and
+list the corresponding sources here in a compact, consistent format. Include
+enough information to locate each source. Remove this instructional text;
+do not invent references or leave example citations in the finished paper.
+References and the evidence note are excluded from the three-page limit.
+
+% For numbered citations, replace the References subsection and its prose
+% with a standard thebibliography environment and use \cite{key} in the text.
+
+
+\end{multicols*}
+\end{document}
